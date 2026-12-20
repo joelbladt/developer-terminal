@@ -147,6 +147,38 @@ def plan(paths, platform, originals):
     return changes
 
 
+def preview(home, changes, originals):
+    counts = {"CREATE": 0, "UPDATE": 0, "UNCHANGED": 0}
+    for path, data in changes.items():
+        original, _ = originals[path]
+        if original is None:
+            action = "CREATE"
+        elif original == data:
+            action = "UNCHANGED"
+        else:
+            action = "UPDATE"
+        counts[action] += 1
+        print(f"[DRY-RUN] {action}: {path.relative_to(home)}")
+    print("[DRY-RUN] " + ", ".join(f"{key}={value}" for key, value in counts.items()))
+    if counts["CREATE"] or counts["UPDATE"]:
+        print("[DRY-RUN] Would create a delta backup and rebuild the bat cache.")
+    else:
+        print("[DRY-RUN] No configuration changes required.")
+    print("[DRY-RUN] No managed files, backups or packages changed.")
+    return counts
+
+
+def preview_configuration(home, platform, profile):
+    _, paths = destinations(home, platform, profile)
+    originals = {path: file_state(path) for path in paths.values()}
+    changes = plan(paths, platform, originals)
+    for path in changes:
+        safe_path(home, path)
+        if file_state(path) != originals[path]:
+            raise ValueError(f"Changed since planning: {path}")
+    return preview(home, changes, originals)
+
+
 def rebuild(bat):
     subprocess.run([bat, "cache", "--build"], check=True)
 
@@ -156,7 +188,9 @@ def main():
     parser.add_argument("--home", required=True, type=Path)
     parser.add_argument("--platform", required=True, choices=["linux", "windows"])
     parser.add_argument("--profile", type=Path)
-    parser.add_argument("--restore", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--restore", type=Path)
+    mode.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     home = args.home.absolute()
     if args.platform == "windows" and args.profile is None:
@@ -166,6 +200,9 @@ def main():
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         parser.error("Do not run as root")
     try:
+        if args.dry_run:
+            preview_configuration(home, args.platform, args.profile)
+            return 0
         with installation_lock(home):
             bat, paths = destinations(home, args.platform, args.profile)
             if args.restore:

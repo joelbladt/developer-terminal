@@ -22,6 +22,8 @@ bash scripts/install.sh --packages
 
 To check config-only prerequisites first, use `bash scripts/install.sh --check` or `pwsh -NoProfile -File ./scripts/install.ps1 -Check`. These checks download and verify the pinned theme but do not modify configuration files.
 
+Preview configuration changes using `bash scripts/install.sh --dry-run` or `pwsh -NoProfile -File ./scripts/install.ps1 -DryRun`. Dry-run requires existing CLI dependencies and does not apply changes or install packages.
+
 Omit `-Packages` / `--packages` to configure existing installations. No PHP, Node.js, Docker or Ruff installation is performed. Apply Windows Terminal appearance manually using the two JSON snippets in `windows/` (preserves profiles, default distro, key bindings). Restart Terminal completely.
 
 ## Documentation

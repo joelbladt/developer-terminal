@@ -1,9 +1,10 @@
 #Requires -Version 7.0
-param([switch]$Packages, [switch]$Check, [string]$Restore)
+param([switch]$Packages, [switch]$Check, [string]$Restore, [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 . "$PSScriptRoot/preflight.ps1"
-if (($Packages -and $Check) -or ($Restore -and ($Packages -or $Check))) { Write-Error 'Choose only one of -Packages, -Check or -Restore.' -ErrorAction Continue; exit 2 }
+$selectedModes = @($Packages.IsPresent, $Check.IsPresent, [bool]$Restore, $DryRun.IsPresent)
+if (@($selectedModes | Where-Object { $_ }).Count -gt 1) { Write-Error 'Choose only one installer mode.' -ErrorAction Continue; exit 2 }
 if ($Restore) {
     & python -B "$PSScriptRoot/configure.py" --home "$HOME" --platform windows --profile "$PROFILE" --restore "$Restore"
     exit $LASTEXITCODE
@@ -13,6 +14,10 @@ try {
     if (-not $Packages) { Assert-InstalledTools -Root $root -Check:$Check }
 } catch { Write-Error "[PREFLIGHT] $_" -ErrorAction Continue; exit 3 }
 if ($Check) { Write-Host '[PREFLIGHT] PASS (config-only mode; no files modified).'; exit 0 }
+if ($DryRun) {
+    & python -B "$PSScriptRoot/configure.py" --home "$HOME" --platform windows --profile "$PROFILE" --dry-run
+    exit $LASTEXITCODE
+}
 function Invoke-NativeChecked {
     param([string]$Executable, [string[]]$Arguments)
     & $Executable @Arguments

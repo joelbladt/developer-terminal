@@ -32,6 +32,8 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_transaction.py
       - name: Idempotency tests
         run: python3 -m unittest discover -s tests -p test_idempotency.py
+      - name: Dry-run tests
+        run: python3 -m unittest discover -s tests -p test_dry_run.py
       - name: Secure download tests
         run: python3 -m unittest discover -s tests -p test_downloads.py
       - name: Verify pinned upstream artifacts
@@ -78,6 +80,9 @@ jobs:
       - name: Idempotency tests
         shell: pwsh
         run: python -m unittest discover -s tests -p test_idempotency.py
+      - name: Dry-run tests
+        shell: pwsh
+        run: python -m unittest discover -s tests -p test_dry_run.py
       - name: Secure download tests
         shell: pwsh
         run: python -m unittest discover -s tests -p test_downloads.py
