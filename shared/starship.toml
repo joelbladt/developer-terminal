@@ -1,0 +1,72 @@
+format = "$os$directory$git_branch$git_status$php$nodejs$python$docker_context$cmd_duration$line_break$character"
+add_newline = true
+palette = "tokyo_night"
+[palettes.tokyo_night]
+background = "#1a1b26"
+foreground = "#c0caf5"
+blue = "#7aa2f7"
+cyan = "#7dcfff"
+purple = "#bb9af7"
+green = "#9ece6a"
+orange = "#ff9e64"
+yellow = "#e0af68"
+red = "#f7768e"
+muted = "#565f89"
+border = "#414868"
+[os]
+disabled = false
+style = "bold orange"
+format = "[$symbol$name]($style) "
+[os.symbols]
+Ubuntu = " "
+Windows = "󰍲 "
+Linux = " "
+Debian = " "
+Macos = " "
+[directory]
+style = "bold cyan"
+format = "[ $path]($style)[$read_only]($read_only_style) "
+truncation_length = 4
+truncation_symbol = "…/"
+[git_branch]
+symbol = " "
+style = "purple"
+format = "[$symbol$branch]($style) "
+[git_status]
+style = "yellow"
+format = "([$all_status$ahead_behind]($style) )"
+conflicted = "=$count "
+ahead = "↑$count "
+behind = "↓$count "
+diverged = "↑$ahead_count↓$behind_count "
+untracked = "?$count "
+stashed = '\$$count '
+modified = "!$count "
+staged = "+$count "
+renamed = "»$count "
+deleted = "✘$count "
+[php]
+symbol = " "
+style = "purple"
+format = "[$symbol$version]($style) "
+[nodejs]
+symbol = " "
+style = "green"
+format = "[$symbol$version]($style) "
+[python]
+symbol = " "
+style = "yellow"
+format = '[${symbol}${version}( \($virtualenv\))]($style) '
+version_format = '${raw}'
+[docker_context]
+symbol = " "
+style = "blue"
+only_with_files = true
+format = "[$symbol$context]($style) "
+[cmd_duration]
+min_time = 2000
+style = "muted"
+format = "[󱎫 $duration]($style) "
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"

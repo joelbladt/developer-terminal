@@ -1,0 +1,5 @@
+# Validation
+
+Run `python3 tests/check.py` on Linux or `python tests/check.py` on Windows. CI checks the configuration syntax on Ubuntu and PowerShell AST syntax on Windows. The desktop setup in the conversation passed interactive tests of fzf, zoxide, bat, Delta, TLDR, Python virtual environments and shell restart. These results do not prove that the newly authored bootstrap scripts run on clean machines. Before tagging v1.0.0, test config-only and package modes twice on disposable Windows/Ubuntu instances, inspect backups and ensure unrelated settings survive.
+
+Manual smoke tests: `starship --version`, `tldr git`, `zoxide query -l`, `git config --get delta.true-color`, `delta --show-config`, `bat --list-themes` (Windows) / `batcat --list-themes` (Ubuntu). Test `mkvenv`, `deactivate`, `venv` in a new disposable directory; verify interpreter path and prompt. Test Git aliases in an existing test repository and Ctrl+R/Ctrl+T/Tab interactively. Do not run migration/update/down commands as smoke tests.

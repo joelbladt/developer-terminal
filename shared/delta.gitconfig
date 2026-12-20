@@ -1,0 +1,24 @@
+[core]
+    pager = delta
+    autocrlf = input
+[interactive]
+    diffFilter = delta --color-only
+[delta]
+    navigate = true
+    side-by-side = true
+    line-numbers = true
+    dark = true
+    syntax-theme = tokyonight_night
+    minus-style = "syntax #3d273a"
+    minus-emph-style = "syntax #63394c"
+    plus-style = "syntax #203b32"
+    plus-emph-style = "syntax #315c48"
+    line-numbers-minus-style = "#f7768e"
+    line-numbers-plus-style = "#9ece6a"
+    line-numbers-zero-style = "#565f89"
+    file-style = "bold #7dcfff"
+    file-decoration-style = "box #414868"
+    hunk-header-style = syntax bold
+    true-color = always
+[merge]
+    conflictStyle = diff3

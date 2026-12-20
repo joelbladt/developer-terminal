@@ -1,0 +1,8 @@
+{
+  "color_theme": "\"/usr/share/btop/themes/tokyo-night.theme\"",
+  "theme_background": "True",
+  "truecolor": "True",
+  "vim_keys": "False",
+  "rounded_corners": "True",
+  "update_ms": "2000"
+}
