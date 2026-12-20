@@ -13,6 +13,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Cross-platform CI, static lint checks, Gitflow branch policy, action pinning baseline and Dependabot configuration.
 
+- Read-only installer preflight mode, platform/dependency checks, destination checks and regression tests on Linux and Windows.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.
