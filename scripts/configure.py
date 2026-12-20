@@ -91,12 +91,8 @@ def profile_content(data, platform):
     prefix = source.rstrip()
     if prefix:
         prefix += "\n\n"
-    return (
-        prefix
-        + "# >>> Developer Terminal >>>\n"
-        + block
-        + "\n# <<< Developer Terminal <<<\n"
-    ).encode()
+    managed_block = f"# >>> Developer Terminal >>>\n{block}\n# <<< Developer Terminal <<<\n"
+    return (prefix + managed_block).encode()
 
 
 def git_content(data):
