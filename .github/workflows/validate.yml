@@ -24,6 +24,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/ci-venv"
           "$RUNNER_TEMP/ci-venv/bin/python" -m pip install -r tests/requirements-ci.txt
           echo "$RUNNER_TEMP/ci-venv/bin" >> "$GITHUB_PATH"
+      - name: Gitflow policy tests
+        run: python3 -m unittest discover -s tests -p test_gitflow.py
       - name: ShellCheck
         run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -x
       - name: Python lint and format
