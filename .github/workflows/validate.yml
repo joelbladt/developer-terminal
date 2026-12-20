@@ -1,21 +1,69 @@
 name: Validate
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   linux:
-    runs-on: ubuntu-latest
+    name: Linux validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 tests/check.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Static configuration checks
+        run: python3 tests/check.py
+      - name: Install lint tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+          python3 -m venv "$RUNNER_TEMP/ci-venv"
+          "$RUNNER_TEMP/ci-venv/bin/python" -m pip install -r tests/requirements-ci.txt
+          echo "$RUNNER_TEMP/ci-venv/bin" >> "$GITHUB_PATH"
+      - name: ShellCheck
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -x
+      - name: Python lint and format
+        run: |
+          ruff check scripts tests
+          ruff format --check scripts tests
+      - name: YAML lint
+        run: yamllint .github .yamllint.yml
+      - name: Workflow lint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          "$(go env GOPATH)/bin/actionlint"
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli2@0.17.2 "**/*.md" "#node_modules"
   windows:
+    name: Windows validation
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - shell: pwsh
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: PowerShell syntax
+        shell: pwsh
         run: |
           Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
-            $tokens = $null; $errors = $null
-            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors) | Out-Null
-            if ($errors.Count) { throw ($errors | Out-String) }
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              $_.FullName, [ref]$tokens, [ref]$parseErrors
+            ) | Out-Null
+            if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+          }
+      - name: PowerShell static analysis
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Scope CurrentUser -Force
+          Import-Module PSScriptAnalyzer -RequiredVersion 1.24.0
+          $findings = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          $findings | Format-Table -AutoSize
+          if ($findings | Where-Object Severity -eq Error) {
+            throw 'PowerShell static analysis errors detected.'
           }

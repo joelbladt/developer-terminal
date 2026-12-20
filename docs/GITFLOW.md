@@ -32,6 +32,8 @@ Create hotfix/X.Y.Z from main. Apply and test a focused fix, update version and 
 
 ## Enforcement
 
-Both permanent branches require pull requests and merge commits; deletion and force pushes are blocked. No required approval is configured for the solo-maintainer workflow. Branch-origin validation and required CI checks are planned, not currently enforced by the documented rulesets. Never bypass these rules for routine development.
+Both permanent branches require pull requests and merge commits; deletion and force pushes are blocked. No required approval is configured for the solo-maintainer workflow. A branch-origin validation workflow is provided; required CI checks are not yet enforced by the documented rulesets. Never bypass these rules for routine development.
 
 Use Conventional Commits and Semantic Versioning. Keep automatic head branch deletion disabled to allow release and hotfix back-merges.
+
+Dependabot may open same-repository `dependabot/*` pull requests to `develop` only. The branch-policy workflow checks the bot author and source repository; external contributors should use `feature/*`. Release/hotfix PRs to `main` must originate in this repository. Required status checks are enabled only after a successful observed run. The trusted branch-policy workflow must already exist on each target branch before requiring its check there.
