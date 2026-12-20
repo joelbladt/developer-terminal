@@ -13,6 +13,7 @@ from downloads import (  # noqa: E402
     load_manifest,
     require_https,
     starship_binary,
+    validate_theme,
 )
 
 
@@ -94,6 +95,17 @@ class DownloadTests(unittest.TestCase):
             starship_binary(archive("starship", b"not ELF"))
         with self.assertRaises(ValueError):
             starship_binary(archive("starship", b"", tarfile.SYMTYPE))
+
+    def test_theme_without_xml_declaration(self):
+        theme = (
+            b'<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+            b'"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+            b'<plist version="1.0"><dict><key>name</key>'
+            b"<string>Tokyo Night</string></dict></plist>"
+        )
+        validate_theme(theme)
+        with self.assertRaises(ValueError):
+            validate_theme(b'<plist version="1.0"><array/></plist>')
 
     def test_manifest(self):
         for name, item in load_manifest().items():

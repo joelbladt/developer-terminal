@@ -6,6 +6,7 @@ import io
 import json
 import os
 import platform
+import plistlib
 import re
 import sys
 import tarfile
@@ -110,6 +111,12 @@ def verified_or_fetch(name, existing):
     return download(entry)
 
 
+def validate_theme(data):
+    # Upstream Tokyo Night begins with DOCTYPE, not an XML declaration.
+    if not isinstance(plistlib.loads(data, fmt=plistlib.FMT_XML), dict):
+        raise ValueError("Invalid theme dictionary.")
+
+
 def starship_binary(data):
     # Never extract archive paths to the filesystem.
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
@@ -151,13 +158,15 @@ def main():
     args = parser.parse_args()
     try:
         if args.action == "check-theme":
-            fetch("theme")
+            validate_theme(fetch("theme"))
         elif args.action == "install-starship":
             install_starship()
         else:
             for name in load_manifest():
                 data = fetch(name)
-                if name.startswith("starship-"):
+                if name == "theme":
+                    validate_theme(data)
+                elif name.startswith("starship-"):
                     starship_binary(data)
                 print(f"Verified {name}")
     except Exception as error:
