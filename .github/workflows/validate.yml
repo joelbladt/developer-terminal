@@ -26,6 +26,8 @@ jobs:
           echo "$RUNNER_TEMP/ci-venv/bin" >> "$GITHUB_PATH"
       - name: Gitflow policy tests
         run: python3 -m unittest discover -s tests -p test_gitflow.py
+      - name: Bash preflight tests
+        run: python3 -m unittest discover -s tests -p test_preflight.py
       - name: ShellCheck
         run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -x
       - name: Python lint and format
@@ -59,6 +61,9 @@ jobs:
             ) | Out-Null
             if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
           }
+      - name: PowerShell preflight tests
+        shell: pwsh
+        run: ./tests/preflight.Tests.ps1
       - name: PowerShell static analysis
         shell: pwsh
         run: |

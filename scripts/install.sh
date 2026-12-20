@@ -1,10 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-[[ $EUID -ne 0 ]] || { echo 'Run as your regular user, not root.' >&2; exit 1; }
-case ${1:-} in --packages|'') ;; *) echo 'Usage: install.sh [--packages]'; exit 2;; esac
+if (( $# > 1 )); then echo 'Usage: install.sh [--packages|--check]'; exit 2; fi
+case ${1:-} in --packages|--check|'') ;; *) echo 'Usage: install.sh [--packages|--check]'; exit 2;; esac
+# shellcheck source=scripts/preflight.sh
+source "$root/scripts/preflight.sh"
 export PATH="$HOME/.local/bin:$PATH"
+dt_preflight "${1:-}" "$root" || exit 3
+if [[ ${1:-} != --packages ]]; then
+    dt_check_tools "$root" || exit 3
+fi
+if [[ ${1:-} == --check ]]; then
+    echo "[PREFLIGHT] PASS (config-only mode; no files modified)."
+    exit 0
+fi
 if [[ ${1:-} == --packages ]]; then
+    sudo -v || exit 3
     sudo apt-get update
     sudo apt-get install -y git curl ca-certificates less bat git-delta btop fzf zoxide tree shellcheck bash-completion pipx python3 python3-venv
     if ! command -v starship >/dev/null; then
@@ -17,9 +28,7 @@ if [[ ${1:-} == --packages ]]; then
     pipx ensurepath
     pipx install tldr
 fi
-for tool in git curl batcat delta starship fzf zoxide python3; do
-    command -v "$tool" >/dev/null || { echo "Missing $tool; run with --packages." >&2; exit 1; }
-done
+if [[ ${1:-} == --packages ]]; then dt_check_tools "$root" || exit 3; fi
 backup=$(mktemp -d "$HOME/.developer-terminal-backup.XXXXXX")
 chmod 700 "$backup"
 export DT_ROOT="$root" DT_BACKUP="$backup"

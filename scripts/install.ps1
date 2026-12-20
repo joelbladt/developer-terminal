@@ -1,7 +1,14 @@
 #Requires -Version 7.0
-param([switch]$Packages)
+param([switch]$Packages, [switch]$Check)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
+. "$PSScriptRoot/preflight.ps1"
+if ($Packages -and $Check) { Write-Error 'Choose -Packages or -Check, not both.' -ErrorAction Continue; exit 2 }
+try {
+    Assert-Preflight -Root $root -Packages:$Packages
+    if (-not $Packages) { Assert-InstalledTools -Root $root }
+} catch { Write-Error "[PREFLIGHT] $_" -ErrorAction Continue; exit 3 }
+if ($Check) { Write-Host '[PREFLIGHT] PASS (config-only mode; no files modified).'; exit 0 }
 function Invoke-NativeChecked {
     param([string]$Executable, [string[]]$Arguments)
     & $Executable @Arguments
@@ -25,8 +32,8 @@ if ($Packages) {
     Refresh-Path
     Invoke-NativeChecked python @('-m','pipx','install','tldr')
 }
-foreach ($cmd in @('git','starship','bat','delta','fzf','zoxide')) {
-    if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "Missing $cmd. Install it or run -Packages, then restart Terminal." }
+if ($Packages) {
+    try { Assert-InstalledTools -Root $root } catch { Write-Error "[PREFLIGHT] $_" -ErrorAction Continue; exit 3 }
 }
 $backup = Join-Path $HOME ('.developer-terminal-backup-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $backup | Out-Null

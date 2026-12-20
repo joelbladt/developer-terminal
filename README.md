@@ -20,6 +20,8 @@ pwsh -NoProfile -File ./scripts/install.ps1 -Packages
 bash scripts/install.sh --packages
 ```
 
+To check config-only prerequisites first, use `bash scripts/install.sh --check` or `pwsh -NoProfile -File ./scripts/install.ps1 -Check`. These checks contact the theme endpoint but do not modify configuration files.
+
 Omit `-Packages` / `--packages` to configure existing installations. No PHP, Node.js, Docker or Ruff installation is performed. Apply Windows Terminal appearance manually using the two JSON snippets in `windows/` (preserves profiles, default distro, key bindings). Restart Terminal completely.
 
 ## Documentation

@@ -11,3 +11,9 @@ Open Settings → Open JSON file. Make a separate backup of that file. Merge the
 Packages are obtained from apt, WinGet, PowerShell Gallery and pipx; Starship on Linux is obtained from its official installer. The theme is downloaded from upstream at install time, not vendored or pinned. Exact version reproducibility is not claimed. If package installation changes PATH, restart your terminal and run config-only mode. Review upstream scripts and package sources before installation. Ubuntu package names target 24.04. PowerShell 7 is required.
 
 For an already configured desktop, do not reinstall just to create a backup. The repository is a portable template, not an exact export of your local files.
+
+## Preflight checks
+
+Use `bash scripts/install.sh --check` or `pwsh -NoProfile -File ./scripts/install.ps1 -Check` to validate the config-only prerequisites without installing packages or modifying configuration files. These checks require the installed CLI tools and contact the theme endpoint using HTTPS HEAD. Ubuntu 24.04 (Bash 5+, Python 3.12+) and Windows 11 (PowerShell 7+) are the supported targets. Windows package mode additionally requires Python 3.12+ and WinGet. At least 100 MiB of free space in HOME is required as a baseline, not a package-size estimate.
+
+Exit code 2 indicates invalid arguments and 3 indicates a failed preflight. Existing destination directories, regular-file constraints and obvious path conflicts are checked. Linux checks basic write/search permissions; Windows read-only and reparse-point checks do not prove ACL write access. Existing symlinked destination files are rejected. Package mode checks installed tools after provisioning, before configuration changes; a package installation itself is not transactional. Network availability can change after the probe. Full backup/rollback and secure download verification are separate milestones.
