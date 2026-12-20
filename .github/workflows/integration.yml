@@ -1,0 +1,35 @@
+name: Integration
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    name: Ubuntu lifecycle integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create disposable test account
+        run: |
+          sudo useradd --create-home --shell /bin/bash dt-test
+          echo 'dt-test ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/dt-test >/dev/null
+          sudo chmod 0440 /etc/sudoers.d/dt-test
+          sudo cp -a "$GITHUB_WORKSPACE" /home/dt-test/repository
+          sudo chown -R dt-test:dt-test /home/dt-test/repository
+      - name: Real installer lifecycle
+        run: |
+          sudo -H -u dt-test env DT_TEST_PROVISION=1 \
+            PATH=/home/dt-test/.local/bin:/usr/local/bin:/usr/bin:/bin \
+            python3 /home/dt-test/repository/tests/integration.py --disposable
+      - name: Failure injection and recovery
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          python3 -m unittest discover -s tests -p test_uninstall.py
+          python3 -m unittest discover -s tests -p test_transaction.py

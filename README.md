@@ -37,6 +37,7 @@ To reverse managed configuration changes, use the [uninstall preview and uninsta
 - [Command reference](docs/COMMANDS.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Validation](docs/VALIDATION.md)
+- [Integration and release acceptance](docs/INTEGRATION.md)
 
 ## Contributing and license
 

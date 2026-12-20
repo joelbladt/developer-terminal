@@ -23,3 +23,5 @@ Dry-run regression tests exercise the real configuration planner for both platfo
 Structured logging tests validate JSON schema fields, quiet default behavior, rejection of arbitrary event metadata and best-effort handling of a closed output stream on both platforms. Native wrapper behavior and full end-to-end log correlation remain integration-test targets.
 
 Uninstall regression tests use isolated temporary homes on both platforms. They cover an ordered multi-install backup chain, preview, conflict and corruption rejection, duplicate and malformed selections, incorrect ordering, repeat uninstall, recovery restore and automatic rollback after validation failure. Actual wrapper and package preservation tests remain part of clean-machine integration testing.
+
+See [integration and release acceptance](INTEGRATION.md) for the automated hosted Ubuntu lifecycle and the remaining Windows 11 / WSL2 clean-machine protocol. A green hosted workflow is not a release sign-off.
