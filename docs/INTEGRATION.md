@@ -1,0 +1,49 @@
+# Integration and release acceptance
+
+The integration suite is destructive. Run only on a disposable VM or a dedicated disposable account on a disposable runner. It intentionally replaces the test account's profile and Git configuration. Never run on a personal workstation.
+
+## Automated coverage
+
+The Integration workflow uses Ubuntu 24.04 with a new non-root test account on an ephemeral hosted runner. It invokes the actual package-mode installer and then config-only, check, dry-run, uninstall preview, uninstall and restore. It checks hashes, user settings, file timestamps, repeat installation, conflicts, mode rejection, program availability and event correlation. Existing unit tests exercise injected transaction validation failures and rollback. This is not a blank operating-system image or WSL2 test.
+
+Windows hosted runners use Windows Server, not Windows 11; do not weaken the supported-platform preflight to make a test pass. Execute the same suite on a disposable Windows 11 VM instead. No self-hosted runner is automatically registered.
+
+## Clean-machine protocol
+
+Create fresh Ubuntu 24.04 WSL2 and Windows 11 VM snapshots. Install only documented prerequisites, clone the exact candidate commit, and run in a disposable standard-user account. On Windows use the documented Python and PowerShell prerequisites and ensure CLI commands become visible in a new shell. Record the OS build, architecture, tool versions, commit SHA, output and exit status.
+
+Ubuntu:
+
+```bash
+export DT_TEST_PROVISION=1
+export PATH="$HOME/.local/bin:$PATH"
+python3 tests/integration.py --disposable
+```
+
+Windows:
+
+```powershell
+$env:DT_TEST_PROVISION = '1'
+python tests/integration.py --disposable
+```
+
+If PATH changes during provisioning require a new process, repeat from a fresh snapshot with the documented prerequisites and record the failure rather than bypassing preflight. Run the package mode twice separately on a fresh snapshot and inspect package manager behavior. Also verify actual interactive profile initialization, fzf bindings, aliases, prompt, bat theme rendering and manual Windows Terminal JSON merge. Test x86-64 and ARM64 where supported.
+
+## Release acceptance matrix
+
+| ID | Scenario | Evidence required |
+| --- | --- | --- |
+| 4.1 | Test framework | Integration workflow and disposable-mode guard |
+| 4.2 | Ubuntu clean machine | Successful WSL2 VM run; hosted run is supplementary |
+| 4.3 | Windows clean machine | Successful Windows 11 VM run |
+| 4.4 | Existing settings | Sentinel preservation and exact restore |
+| 4.5 | Repeat install | No backup or managed timestamp changes; package-mode repeat |
+| 4.6 | Failure and recovery | Injected validation error, conflict rejection, rollback |
+| 4.7 | Uninstall lifecycle | Preview, uninstall, repeat, recovery restore |
+| 4.8 | Security and release | All CI gates, pinned artifact checks, phase 2 acceptance and manual smoke tests |
+
+Do not mark unexecuted tests as passed. Capture evidence per candidate commit. Phase 2 negative CI acceptance cases (invalid JSON, Bash and PowerShell syntax, invalid branch, pending/stale checks, repair and genuine Dependabot PR) must be exercised separately against protected branches without merging invalid changes. The workflow safety check is not a full supply-chain audit. No release tag until all required evidence is recorded.
+
+## Failure reporting
+
+Record failing step, exit code, relevant sanitized log lines, expected and actual behavior, fix commit and successful rerun. Do not publish private configuration files, backups or raw logs containing credentials.

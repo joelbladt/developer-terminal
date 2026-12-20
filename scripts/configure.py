@@ -3,14 +3,13 @@
 import argparse
 import json
 import os
-import plistlib
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from downloads import verified_or_fetch
+from downloads import validate_theme, verified_or_fetch
 from events import emit
 from transaction import apply_transaction, file_state, installation_lock, restore, safe_path
 from uninstall import uninstall
@@ -133,8 +132,7 @@ def plan(paths, platform, originals):
     alias = "aliases.ps1" if platform == "windows" else "aliases.sh"
     shell = "profile.ps1" if platform == "windows" else "cli.sh"
     theme = verified_or_fetch("theme", originals[paths["theme"]][0])
-    if not isinstance(plistlib.loads(theme), dict):
-        raise ValueError("Invalid or oversized theme.")
+    validate_theme(theme)
     changes = {
         paths["starship"]: (ROOT / "shared/starship.toml").read_bytes(),
         paths["shell"]: (ROOT / folder / shell).read_bytes(),

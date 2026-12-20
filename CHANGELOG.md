@@ -27,6 +27,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Conflict-aware uninstall and preview using an explicitly selected installation backup chain, with transactional recovery and regression tests.
 
+- Disposable-account integration lifecycle suite, Ubuntu hosted integration workflow and clean-machine release acceptance protocol.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.
