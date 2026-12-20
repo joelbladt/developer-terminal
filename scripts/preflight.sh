@@ -42,7 +42,7 @@ dt_preflight() {
     (( BASH_VERSINFO[0] >= 5 )) || { dt_error 'Bash 5 or later is required.'; return 1; }
     [[ -d $HOME && -w $HOME && -x $HOME ]] ||
         { dt_error 'HOME must be a writable directory.'; return 1; }
-    for file in shared/starship.toml shared/bat.conf shared/delta.gitconfig ubuntu/cli.sh ubuntu/aliases.sh ubuntu/btop-settings.json scripts/configure.py scripts/transaction.py; do
+    for file in shared/starship.toml shared/bat.conf shared/delta.gitconfig ubuntu/cli.sh ubuntu/aliases.sh ubuntu/btop-settings.json scripts/configure.py scripts/transaction.py scripts/downloads.py shared/downloads.json; do
         [[ -f $root/$file && -r $root/$file ]] ||
             { dt_error "Missing repository file: $file"; return 1; }
     done
@@ -73,7 +73,6 @@ dt_check_tools() {
         { dt_error 'Cannot determine absolute bat config directory.'; return 1; }
     dt_check_destination "$batdir/config" || return 1
     dt_check_destination "$batdir/themes/tokyonight_night.tmTheme" || return 1
-    curl --fail --silent --show-error --location --head --connect-timeout 10 --max-time 30 \
-        https://raw.githubusercontent.com/folke/tokyonight.nvim/main/extras/sublime/tokyonight_night.tmTheme >/dev/null ||
-        { dt_error 'Theme endpoint is unreachable.'; return 1; }
+    python3 -B "$root/scripts/downloads.py" check-theme ||
+        { dt_error "Pinned theme download verification failed."; return 1; }
 }

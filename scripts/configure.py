@@ -8,14 +8,12 @@ import re
 import subprocess
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
+from downloads import fetch
 from transaction import apply_transaction, file_state, installation_lock, restore, safe_path
 
 ROOT = Path(__file__).resolve().parents[1]
-THEME_BASE = "https://raw.githubusercontent.com/folke/tokyonight.nvim/main/"
-THEME = THEME_BASE + "extras/sublime/tokyonight_night.tmTheme"
 
 
 def run(*args):
@@ -131,9 +129,8 @@ def plan(paths, platform, originals):
     folder = "windows" if platform == "windows" else "ubuntu"
     alias = "aliases.ps1" if platform == "windows" else "aliases.sh"
     shell = "profile.ps1" if platform == "windows" else "cli.sh"
-    with urllib.request.urlopen(THEME, timeout=30) as response:
-        theme = response.read(2_000_001)
-    if len(theme) > 2_000_000 or not isinstance(plistlib.loads(theme), dict):
+    theme = fetch("theme")
+    if not isinstance(plistlib.loads(theme), dict):
         raise ValueError("Invalid or oversized theme.")
     changes = {
         paths["starship"]: (ROOT / "shared/starship.toml").read_bytes(),

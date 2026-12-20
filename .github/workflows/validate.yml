@@ -30,6 +30,10 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_preflight.py
       - name: Configuration transaction tests
         run: python3 -m unittest discover -s tests -p test_transaction.py
+      - name: Secure download tests
+        run: python3 -m unittest discover -s tests -p test_downloads.py
+      - name: Verify pinned upstream artifacts
+        run: python3 -B scripts/downloads.py check-artifacts
       - name: ShellCheck
         run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -x
       - name: Python lint and format
@@ -69,6 +73,9 @@ jobs:
       - name: Configuration transaction tests
         shell: pwsh
         run: python -m unittest discover -s tests -p test_transaction.py
+      - name: Secure download tests
+        shell: pwsh
+        run: python -m unittest discover -s tests -p test_downloads.py
       - name: PowerShell static analysis
         shell: pwsh
         run: |

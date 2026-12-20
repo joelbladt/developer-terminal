@@ -22,11 +22,7 @@ if [[ ${1:-} == --packages ]]; then
     sudo apt-get update
     sudo apt-get install -y git curl ca-certificates less bat git-delta btop fzf zoxide tree shellcheck bash-completion pipx python3 python3-venv
     if ! command -v starship >/dev/null; then
-        mkdir -p "$HOME/.local/bin"
-        installer=$(mktemp)
-        curl -fsSL https://starship.rs/install.sh -o "$installer"
-        sh "$installer" -y -b "$HOME/.local/bin"
-        rm -f -- "$installer"
+        python3 -B "$root/scripts/downloads.py" install-starship
     fi
     pipx ensurepath
     pipx install tldr

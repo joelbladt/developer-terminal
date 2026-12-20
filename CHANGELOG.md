@@ -17,6 +17,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Shared configuration transaction engine with verified backup manifests, conflict-aware restore, automatic rollback and cross-platform regression tests.
 
+- Pinned direct download manifest, SHA-256 and size verification, restricted HTTPS redirects, verified Linux Starship archive provisioning and security regression tests.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.
