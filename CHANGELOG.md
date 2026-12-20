@@ -25,6 +25,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Optional structured diagnostic events with per-run correlation, UTC timestamps, safe numeric metadata and cross-platform tests.
 
+- Conflict-aware uninstall and preview using an explicitly selected installation backup chain, with transactional recovery and regression tests.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.

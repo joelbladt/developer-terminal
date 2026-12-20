@@ -13,6 +13,7 @@ from pathlib import Path
 from downloads import verified_or_fetch
 from events import emit
 from transaction import apply_transaction, file_state, installation_lock, restore, safe_path
+from uninstall import uninstall
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -194,6 +195,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--restore", type=Path)
     mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--uninstall")
+    mode.add_argument("--uninstall-preview")
     args = parser.parse_args()
     home = args.home.absolute()
     if args.platform == "windows" and args.profile is None:
@@ -208,9 +211,16 @@ def main():
             preview_configuration(home, args.platform, args.profile)
             emit("configuration", "completed", code=0)
             return 0
+        if args.uninstall_preview is not None:
+            _, paths = destinations(home, args.platform, args.profile)
+            uninstall(home, args.uninstall_preview, set(paths.values()), lambda: None, preview=True)
+            emit("configuration", "completed", code=0)
+            return 0
         with installation_lock(home):
             bat, paths = destinations(home, args.platform, args.profile)
-            if args.restore:
+            if args.uninstall is not None:
+                uninstall(home, args.uninstall, set(paths.values()), lambda: rebuild(bat))
+            elif args.restore:
                 restore(home, args.restore.absolute(), set(paths.values()))
                 try:
                     rebuild(bat)
