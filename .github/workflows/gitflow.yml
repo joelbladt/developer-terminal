@@ -1,6 +1,6 @@
 name: Gitflow
 on:
-  pull_request_target:
+  pull_request:
     branches: [main, develop]
     types: [opened, reopened, synchronize, edited, ready_for_review]
 permissions: {}
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      # Trusted base workflow only: never check out or execute PR code here.
+      # Metadata only; no checkout, secrets, or token permissions.
       - name: Validate source and target
         env:
           SOURCE: ${{ github.event.pull_request.head.ref }}
