@@ -13,3 +13,5 @@ After successful runs, require `Linux validation`, `Windows validation`, `Workfl
 Preflight regression tests run on both hosted platforms: argument conflicts, missing commands, destination path conflicts and non-mutation checks. Linux root rejection is tested only when running as root. These tests do not install packages or prove a complete clean-machine installation.
 
 Configuration transaction tests run on Linux and Windows using isolated temporary homes: commit/restore, automatic rollback, corrupt backup rejection, later user edits, changes since planning, destination allowlist and locking. These tests are not full installer integration tests. Confirm actual profile, Git and bat behavior in disposable machines before release.
+
+Secure download regression tests run on both platforms using in-memory responses and archives. Linux CI additionally fetches and verifies all pinned upstream artifacts without executing them. Network failures block that check; inspect the logs before retrying or updating pins.

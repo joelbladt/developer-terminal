@@ -8,7 +8,7 @@ A project-independent terminal setup for **Windows 11 / PowerShell 7** and **Ubu
 
 Prerequisites: Windows Terminal, PowerShell 7, Python 3.12+ and WinGet on Windows; Ubuntu 24.04 on WSL2 for Bash. Install JetBrainsMono Nerd Font Mono from [Nerd Fonts](https://www.nerdfonts.com/font-downloads) on Windows. Do not copy font files into this repository.
 
-Review scripts before running. Installers modify the current user's shell configuration, bat theme/config and selected global Git settings; they back up existing managed files. Package installation is optional. They fetch the Tokyo Night theme from upstream even in config-only mode. Close btop before configuring it. Use a standard user, not root. Managed configuration writes use a journaled backup and automatic rollback on failure. Package installation and generated caches are outside the file transaction. See [backup and restore](docs/CONFIGURATION.md).
+Review scripts before running. Installers modify the current user's shell configuration, bat theme/config and selected global Git settings; they back up existing managed files. Package installation is optional. They fetch and verify the pinned Tokyo Night theme from upstream even in config-only mode. Linux Starship provisioning uses a pinned, verified release archive. Close btop before configuring it. Use a standard user, not root. Managed configuration writes use a journaled backup and automatic rollback on failure. Package installation and generated caches are outside the file transaction. See [backup and restore](docs/CONFIGURATION.md).
 
 ```powershell
 # PowerShell 7, from the repository root
@@ -20,7 +20,7 @@ pwsh -NoProfile -File ./scripts/install.ps1 -Packages
 bash scripts/install.sh --packages
 ```
 
-To check config-only prerequisites first, use `bash scripts/install.sh --check` or `pwsh -NoProfile -File ./scripts/install.ps1 -Check`. These checks contact the theme endpoint but do not modify configuration files.
+To check config-only prerequisites first, use `bash scripts/install.sh --check` or `pwsh -NoProfile -File ./scripts/install.ps1 -Check`. These checks download and verify the pinned theme but do not modify configuration files.
 
 Omit `-Packages` / `--packages` to configure existing installations. No PHP, Node.js, Docker or Ruff installation is performed. Apply Windows Terminal appearance manually using the two JSON snippets in `windows/` (preserves profiles, default distro, key bindings). Restart Terminal completely.
 

@@ -31,7 +31,7 @@ function Assert-Preflight {
         throw 'Windows 11 and PowerShell 7 are required.'
     }
     if (-not (Test-Path -LiteralPath $HOME -PathType Container)) { throw 'HOME is not a directory.' }
-    foreach ($file in @('shared/starship.toml','shared/bat.conf','shared/delta.gitconfig','windows/profile.ps1','windows/aliases.ps1','scripts/configure.py','scripts/transaction.py')) {
+    foreach ($file in @('shared/starship.toml','shared/bat.conf','shared/delta.gitconfig','windows/profile.ps1','windows/aliases.ps1','scripts/configure.py','scripts/transaction.py','scripts/downloads.py','shared/downloads.json')) {
         if (-not (Test-Path -LiteralPath (Join-Path $Root $file) -PathType Leaf)) {
             throw "Missing repository file: $file"
         }
@@ -64,5 +64,6 @@ function Assert-InstalledTools {
     }
     Assert-Destination (Join-Path $batPath 'config')
     Assert-Destination (Join-Path $batPath 'themes/tokyonight_night.tmTheme')
-    Invoke-WebRequest -Method Head -Uri 'https://raw.githubusercontent.com/folke/tokyonight.nvim/main/extras/sublime/tokyonight_night.tmTheme' -TimeoutSec 30 -ErrorAction Stop | Out-Null
+    & python -B (Join-Path $Root "scripts/downloads.py") check-theme
+    if ($LASTEXITCODE -ne 0) { throw "Pinned theme download verification failed." }
 }
