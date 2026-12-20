@@ -4,8 +4,8 @@ root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 if [[ ${1:-} == --restore && $# == 2 ]]; then
     exec python3 -B "$root/scripts/configure.py" --home "$HOME" --platform linux --restore "$2"
 fi
-if (( $# > 1 )); then echo 'Usage: install.sh [--packages|--check|--restore BACKUP]'; exit 2; fi
-case ${1:-} in --packages|--check|'') ;; *) echo 'Usage: install.sh [--packages|--check|--restore BACKUP]'; exit 2;; esac
+if (( $# > 1 )); then echo 'Usage: install.sh [--packages|--check|--dry-run|--restore BACKUP]'; exit 2; fi
+case ${1:-} in --packages|--check|--dry-run|'') ;; *) echo 'Usage: install.sh [--packages|--check|--dry-run|--restore BACKUP]'; exit 2;; esac
 # shellcheck source=scripts/preflight.sh
 source "$root/scripts/preflight.sh"
 export PATH="$HOME/.local/bin:$PATH"
@@ -16,6 +16,9 @@ fi
 if [[ ${1:-} == --check ]]; then
     echo "[PREFLIGHT] PASS (config-only mode; no files modified)."
     exit 0
+fi
+if [[ ${1:-} == --dry-run ]]; then
+    exec python3 -B "$root/scripts/configure.py" --home "$HOME" --platform linux --dry-run
 fi
 if [[ ${1:-} == --packages ]]; then
     missing=()

@@ -21,6 +21,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Idempotent configuration planning, changed-file-only backups, verified local theme reuse and repeat-install regression tests.
 
+- Read-only configuration dry-run mode with create/update/unchanged summaries and cross-platform regression tests.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.
