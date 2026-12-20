@@ -6,9 +6,9 @@ A project-independent terminal setup for **Windows 11 / PowerShell 7** and **Ubu
 
 ## Quick start
 
-Prerequisites: Windows Terminal, PowerShell 7, Python 3 and WinGet on Windows; Ubuntu 24.04 on WSL2 for Bash. Install JetBrainsMono Nerd Font Mono from [Nerd Fonts](https://www.nerdfonts.com/font-downloads) on Windows. Do not copy font files into this repository.
+Prerequisites: Windows Terminal, PowerShell 7, Python 3.12+ and WinGet on Windows; Ubuntu 24.04 on WSL2 for Bash. Install JetBrainsMono Nerd Font Mono from [Nerd Fonts](https://www.nerdfonts.com/font-downloads) on Windows. Do not copy font files into this repository.
 
-Review scripts before running. Installers modify the current user's shell configuration, bat theme/config and selected global Git settings; they back up existing managed files. Package installation is optional. They fetch the Tokyo Night theme from upstream even in config-only mode. Close btop before configuring it. Use a standard user, not root. The installers are not transactional; if a step fails, consult the printed backup location and troubleshooting guide before retrying.
+Review scripts before running. Installers modify the current user's shell configuration, bat theme/config and selected global Git settings; they back up existing managed files. Package installation is optional. They fetch the Tokyo Night theme from upstream even in config-only mode. Close btop before configuring it. Use a standard user, not root. Managed configuration writes use a journaled backup and automatic rollback on failure. Package installation and generated caches are outside the file transaction. See [backup and restore](docs/CONFIGURATION.md).
 
 ```powershell
 # PowerShell 7, from the repository root

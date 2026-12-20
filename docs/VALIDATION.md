@@ -11,3 +11,5 @@ Manual smoke tests: `starship --version`, `tldr git`, `zoxide query -l`, `git co
 After successful runs, require `Linux validation`, `Windows validation`, `Workflow safety` and (once a successful PR run is observed for the corresponding target branch) `Gitflow branch policy`. Do not require checks that have never run. Manual dispatch requires the workflow on the default branch. Full installer integration tests and security hardening are separate milestones.
 
 Preflight regression tests run on both hosted platforms: argument conflicts, missing commands, destination path conflicts and non-mutation checks. Linux root rejection is tested only when running as root. These tests do not install packages or prove a complete clean-machine installation.
+
+Configuration transaction tests run on Linux and Windows using isolated temporary homes: commit/restore, automatic rollback, corrupt backup rejection, later user edits, changes since planning, destination allowlist and locking. These tests are not full installer integration tests. Confirm actual profile, Git and bat behavior in disposable machines before release.

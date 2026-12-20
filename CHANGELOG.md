@@ -15,6 +15,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Read-only installer preflight mode, platform/dependency checks, destination checks and regression tests on Linux and Windows.
 
+- Shared configuration transaction engine with verified backup manifests, conflict-aware restore, automatic rollback and cross-platform regression tests.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.

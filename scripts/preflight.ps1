@@ -31,7 +31,7 @@ function Assert-Preflight {
         throw 'Windows 11 and PowerShell 7 are required.'
     }
     if (-not (Test-Path -LiteralPath $HOME -PathType Container)) { throw 'HOME is not a directory.' }
-    foreach ($file in @('shared/starship.toml','shared/bat.conf','shared/delta.gitconfig','windows/profile.ps1','windows/aliases.ps1')) {
+    foreach ($file in @('shared/starship.toml','shared/bat.conf','shared/delta.gitconfig','windows/profile.ps1','windows/aliases.ps1','scripts/configure.py','scripts/transaction.py')) {
         if (-not (Test-Path -LiteralPath (Join-Path $Root $file) -PathType Leaf)) {
             throw "Missing repository file: $file"
         }
@@ -43,10 +43,11 @@ function Assert-Preflight {
     $driveRoot = [IO.Path]::GetPathRoot($HOME)
     $drive = [IO.DriveInfo]::new($driveRoot)
     if ($drive.AvailableFreeSpace -lt 100MB) { throw 'At least 100 MiB free in HOME is required (packages may need more).' }
+    Assert-Commands @('python')
+    & python -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'
+    if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 or newer is required.' }
     if ($Packages) {
-        Assert-Commands @('winget','python')
-        & python -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'
-        if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 or newer is required.' }
+        Assert-Commands @('winget')
     } else {
         Assert-Commands @('git','starship','bat','delta','fzf','zoxide')
     }

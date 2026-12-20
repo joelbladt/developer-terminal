@@ -1,0 +1,191 @@
+"""Plan configuration changes, then apply one journaled file transaction."""
+
+import argparse
+import json
+import os
+import plistlib
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from pathlib import Path
+
+from transaction import apply_transaction, file_state, installation_lock, restore, safe_path
+
+ROOT = Path(__file__).resolve().parents[1]
+THEME_BASE = "https://raw.githubusercontent.com/folke/tokyonight.nvim/main/"
+THEME = THEME_BASE + "extras/sublime/tokyonight_night.tmTheme"
+
+
+def run(*args):
+    return subprocess.check_output(args, stderr=subprocess.PIPE)
+
+
+def git_destination(home):
+    if os.environ.get("GIT_CONFIG_GLOBAL"):
+        raise ValueError("GIT_CONFIG_GLOBAL overrides are not supported by this installer.")
+    if os.environ.get("HOME") and Path(os.environ["HOME"]).absolute() != home:
+        raise ValueError("HOME differs from the installer home; reconcile Git paths first.")
+    xdg = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+    if not xdg.is_absolute():
+        raise ValueError("XDG_CONFIG_HOME must be absolute.")
+    primary = safe_path(home, home / ".gitconfig")
+    alternate = safe_path(home, xdg / "git/config")
+    return alternate if not primary.exists() and alternate.exists() else primary
+
+
+def destinations(home, platform, profile):
+    bat = "bat" if platform == "windows" else "batcat"
+    batdir = Path(run(bat, "--config-dir").decode().strip())
+    if not batdir.is_absolute():
+        raise ValueError("bat returned a non-absolute config directory.")
+    alias = "aliases.ps1" if platform == "windows" else "aliases.sh"
+    shell = "profile.ps1" if platform == "windows" else "cli.sh"
+    paths = {
+        "starship": home / ".config/starship.toml",
+        "aliases": home / ".config/developer" / alias,
+        "shell": home / ".config/developer" / shell,
+        "profile": profile if platform == "windows" else home / ".bashrc",
+        "bat": batdir / "config",
+        "theme": batdir / "themes/tokyonight_night.tmTheme",
+        "git": git_destination(home),
+    }
+    if platform == "linux":
+        paths["btop"] = home / ".config/btop/btop.conf"
+    paths = {key: safe_path(home, value) for key, value in paths.items()}
+    if len(set(paths.values())) != len(paths):
+        raise ValueError("Managed destination paths overlap.")
+    return bat, paths
+
+
+def read_text(data):
+    return "" if data is None else data.decode("utf-8-sig")
+
+
+def profile_content(data, platform):
+    source = read_text(data)
+    if platform == "windows":
+        labels = ["Starship Prompt", "Pager Configuration", "Developer CLI", "Developer Aliases"]
+        block = '. "$HOME/.config/developer/profile.ps1"'
+    else:
+        labels = ["Starship Prompt", "Developer CLI"]
+        block = (
+            'if [ -r "$HOME/.config/developer/cli.sh" ]; then\n'
+            '    source "$HOME/.config/developer/cli.sh"\nfi'
+        )
+    for label in [*labels, "Developer Terminal"]:
+        start = f"# >>> {label} >>>"
+        end = f"# <<< {label} <<<"
+        if source.count(start) != source.count(end) or source.count(start) > 1:
+            raise ValueError(f"Malformed or duplicate profile block: {label}")
+        source = re.sub(
+            r"(?ms)^"
+            + re.escape(start)
+            + r"[^\r\n]*\r?\n.*?^"
+            + re.escape(end)
+            + r"[^\r\n]*\r?\n?",
+            "",
+            source,
+        )
+        if start in source or end in source:
+            raise ValueError(f"Unmatched profile block: {label}")
+    return (
+        source.rstrip()
+        + "\n\n# >>> Developer Terminal >>>\n"
+        + block
+        + "\n# <<< Developer Terminal <<<\n"
+    ).encode()
+
+
+def git_content(data):
+    with tempfile.TemporaryDirectory() as directory:
+        staged = Path(directory) / "gitconfig"
+        staged.write_bytes(data or b"")
+        entries = run(
+            "git", "config", "--file", str(ROOT / "shared/delta.gitconfig"), "--null", "--list"
+        )
+        for entry in entries.decode().split("\0"):
+            if not entry:
+                continue
+            key, value = entry.split("\n", 1)
+            run(
+                "git", "config", "--file", str(staged), "--no-includes", "--replace-all", key, value
+            )
+        return staged.read_bytes()
+
+
+def btop_content(data):
+    source = read_text(data)
+    settings = json.loads((ROOT / "ubuntu/btop-settings.json").read_text())
+    for key, value in settings.items():
+        pattern = r"(?m)^[ \t]*" + re.escape(key) + r"[ \t]*=.*$"
+        if re.search(pattern, source):
+            source = re.sub(pattern, lambda _: f"{key} = {value}", source)
+        else:
+            source += f"\n{key} = {value}\n"
+    return source.encode()
+
+
+def plan(paths, platform, originals):
+    folder = "windows" if platform == "windows" else "ubuntu"
+    alias = "aliases.ps1" if platform == "windows" else "aliases.sh"
+    shell = "profile.ps1" if platform == "windows" else "cli.sh"
+    with urllib.request.urlopen(THEME, timeout=30) as response:
+        theme = response.read(2_000_001)
+    if len(theme) > 2_000_000 or not isinstance(plistlib.loads(theme), dict):
+        raise ValueError("Invalid or oversized theme.")
+    changes = {
+        paths["starship"]: (ROOT / "shared/starship.toml").read_bytes(),
+        paths["shell"]: (ROOT / folder / shell).read_bytes(),
+        paths["aliases"]: (ROOT / folder / alias).read_bytes(),
+        paths["profile"]: profile_content(originals[paths["profile"]][0], platform),
+        paths["theme"]: theme,
+        paths["bat"]: (ROOT / "shared/bat.conf").read_bytes(),
+        paths["git"]: git_content(originals[paths["git"]][0]),
+    }
+    if platform == "linux" and Path("/usr/share/btop/themes/tokyo-night.theme").is_file():
+        changes[paths["btop"]] = btop_content(originals[paths["btop"]][0])
+    return changes
+
+
+def rebuild(bat):
+    subprocess.run([bat, "cache", "--build"], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--home", required=True, type=Path)
+    parser.add_argument("--platform", required=True, choices=["linux", "windows"])
+    parser.add_argument("--profile", type=Path)
+    parser.add_argument("--restore", type=Path)
+    args = parser.parse_args()
+    home = args.home.absolute()
+    if args.platform == "windows" and args.profile is None:
+        parser.error("--profile is required on Windows")
+    if (args.platform == "windows") != (os.name == "nt"):
+        parser.error("Platform does not match the current OS")
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        parser.error("Do not run as root")
+    try:
+        with installation_lock(home):
+            bat, paths = destinations(home, args.platform, args.profile)
+            if args.restore:
+                restore(home, args.restore.absolute(), set(paths.values()))
+                try:
+                    rebuild(bat)
+                except subprocess.CalledProcessError:
+                    print("Restore complete; rebuild the bat cache manually.", file=sys.stderr)
+            else:
+                originals = {path: file_state(path) for path in paths.values()}
+                changes = plan(paths, args.platform, originals)
+                backup = apply_transaction(home, changes, originals, lambda: rebuild(bat))
+                print(f"Installation committed. Backup: {backup}")
+    except Exception as error:
+        print(f"[CONFIGURATION] {error}", file=sys.stderr)
+        return 4
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
