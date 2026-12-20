@@ -30,6 +30,12 @@ Omit `-Packages` / `--packages` to configure existing installations. No PHP, Nod
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Validation](docs/VALIDATION.md)
 
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [Gitflow](docs/GITFLOW.md), [CHANGELOG.md](CHANGELOG.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md).
+
+Developer Terminal is licensed under the [MIT License](LICENSE). Third-party software and themes retain their respective licenses.
+
 ## Upstream projects
 
 [Starship](https://starship.rs/), [Tokyo Night](https://github.com/folke/tokyonight.nvim), [bat](https://github.com/sharkdp/bat), [Delta](https://github.com/dandavison/delta), [fzf](https://github.com/junegunn/fzf), [zoxide](https://github.com/ajeetdsouza/zoxide), [PSFzf](https://github.com/kelleyma49/PSFzf), [TLDR](https://github.com/tldr-pages/tldr-python-client), [btop](https://github.com/aristocratos/btop). External software and themes retain their respective licenses. No third-party binaries or font files are distributed here.

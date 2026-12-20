@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a reproducible problem with Developer Terminal
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include secrets or private configuration. Report security issues privately using SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows / PowerShell 7
+        - Ubuntu / Bash / WSL2
+        - Both
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: OS, shell and tool versions
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs and additional context
