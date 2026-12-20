@@ -7,7 +7,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from downloads import RestrictedRedirect, download, load_manifest, require_https, starship_binary  # noqa: E402
+from downloads import (  # noqa: E402
+    RestrictedRedirect,
+    download,
+    load_manifest,
+    require_https,
+    starship_binary,
+)
 
 
 class Response(io.BytesIO):
