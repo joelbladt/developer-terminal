@@ -14,10 +14,8 @@ from pathlib import Path
 from transaction import apply_transaction, file_state, installation_lock, restore, safe_path
 
 ROOT = Path(__file__).resolve().parents[1]
-THEME = (
-    "https://raw.githubusercontent.com/folke/tokyonight.nvim/main/"
-    "extras/sublime/tokyonight_night.tmTheme"
-)
+THEME_BASE = "https://raw.githubusercontent.com/folke/tokyonight.nvim/main/"
+THEME = THEME_BASE + "extras/sublime/tokyonight_night.tmTheme"
 
 
 def run(*args):
@@ -82,14 +80,21 @@ def profile_content(data, platform):
         if source.count(start) != source.count(end) or source.count(start) > 1:
             raise ValueError(f"Malformed or duplicate profile block: {label}")
         source = re.sub(
-            r"(?ms)^" + re.escape(start) + r"[^\r\n]*\r?\n.*?^" + re.escape(end) + r"[^\r\n]*\r?\n?",
+            r"(?ms)^"
+            + re.escape(start)
+            + r"[^\r\n]*\r?\n.*?^"
+            + re.escape(end)
+            + r"[^\r\n]*\r?\n?",
             "",
             source,
         )
         if start in source or end in source:
             raise ValueError(f"Unmatched profile block: {label}")
     return (
-        source.rstrip() + "\n\n# >>> Developer Terminal >>>\n" + block + "\n# <<< Developer Terminal <<<\n"
+        source.rstrip()
+        + "\n\n# >>> Developer Terminal >>>\n"
+        + block
+        + "\n# <<< Developer Terminal <<<\n"
     ).encode()
 
 

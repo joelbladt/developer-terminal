@@ -88,9 +88,7 @@ def atomic_write(path, data, mode=0o600):
 
 def restrict_directory(path):
     if os.name == "nt":
-        account = subprocess.check_output(
-            ["whoami", "/user", "/fo", "csv", "/nh"], encoding="oem"
-        )
+        account = subprocess.check_output(["whoami", "/user", "/fo", "csv", "/nh"], encoding="oem")
         sid = next(csv.reader(account.splitlines()))[1]
         subprocess.run(
             ["icacls", str(path), "/inheritance:r", "/grant:r", f"*{sid}:(OI)(CI)F"],
