@@ -14,7 +14,7 @@ Installers replace known marked blocks from the previous desktop setup (Starship
 
 ## Backup and restore
 
-Each configuration installation creates a private directory `.developer-terminal-backup-*` in HOME with a JSON manifest and verified SHA-256 payloads for existing managed files. The manifest records relative paths, pre-install and planned content hashes, and whether a file was absent. All payloads are staged before the first managed file is changed. Writes use same-directory temporary files and atomic replacement where supported. On a configuration or validation error, the installer attempts automatic rollback; the backup is retained.
+Each configuration installation with changed managed file contents creates a private directory `.developer-terminal-backup-*` in HOME with a JSON manifest and verified SHA-256 payloads for existing managed files. The manifest records relative paths, pre-install and planned content hashes, and whether a file was absent. Only changed files are included; all their payloads are staged before the first managed file is changed. An unchanged configuration creates no backup and does not rebuild the bat cache. Writes use same-directory temporary files and atomic replacement where supported. On a configuration or validation error, the installer attempts automatic rollback; the backup is retained.
 
 Restore a specific trusted local backup:
 

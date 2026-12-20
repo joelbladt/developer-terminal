@@ -10,7 +10,7 @@ if ($Restore) {
 }
 try {
     Assert-Preflight -Root $root -Packages:$Packages
-    if (-not $Packages) { Assert-InstalledTools -Root $root }
+    if (-not $Packages) { Assert-InstalledTools -Root $root -Check:$Check }
 } catch { Write-Error "[PREFLIGHT] $_" -ErrorAction Continue; exit 3 }
 if ($Check) { Write-Host '[PREFLIGHT] PASS (config-only mode; no files modified).'; exit 0 }
 function Invoke-NativeChecked {
@@ -31,16 +31,23 @@ if ($Packages) {
         }
     }
     if (-not (Get-Module -ListAvailable PSFzf)) { Install-Module PSFzf -Scope CurrentUser -Force }
-    Invoke-NativeChecked python @('-m','pip','install','--user','pipx')
-    Invoke-NativeChecked python @('-m','pipx','ensurepath')
-    Refresh-Path
-    Invoke-NativeChecked python @('-m','pipx','install','tldr')
+    & python -c 'import pipx' 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Invoke-NativeChecked python @('-m','pip','install','--user','pipx')
+    }
+    if (-not (Get-Command tldr -ErrorAction SilentlyContinue)) {
+        & python -m pipx runpip tldr show tldr 2>$null | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            Invoke-NativeChecked python @('-m','pipx','install','tldr')
+        }
+        Invoke-NativeChecked python @('-m','pipx','ensurepath')
+        Refresh-Path
+    }
 }
 if ($Packages) {
     try { Assert-InstalledTools -Root $root } catch { Write-Error "[PREFLIGHT] $_" -ErrorAction Continue; exit 3 }
 }
 & python -B "$PSScriptRoot/configure.py" --home "$HOME" --platform windows --profile "$PROFILE"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-if (Get-Command tldr -ErrorAction SilentlyContinue) { & tldr --update; if ($LASTEXITCODE -ne 0) { Write-Warning 'Retry tldr --update manually.' } }
-Write-Host 'Restart Windows Terminal. Apply the terminal JSON snippets manually (see docs).'
+Write-Host 'Restart Windows Terminal. Apply the terminal JSON snippets manually (see docs). Run tldr --update manually if needed.'
 exit 0
