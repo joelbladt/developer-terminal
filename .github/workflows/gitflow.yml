@@ -1,0 +1,40 @@
+name: Gitflow
+on:
+  pull_request_target:
+    branches: [main, develop]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+permissions: {}
+jobs:
+  branch-policy:
+    name: Gitflow branch policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Trusted base workflow only: never check out or execute PR code here.
+      - name: Validate source and target
+        env:
+          SOURCE: ${{ github.event.pull_request.head.ref }}
+          TARGET: ${{ github.event.pull_request.base.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          case "$TARGET:$SOURCE" in
+            develop:feature/?*|develop:release/?*|develop:hotfix/?*|main:release/?*|main:hotfix/?*)
+              ;;
+            develop:dependabot/?*)
+              if [[ "$AUTHOR" != 'dependabot[bot]' || "$HEAD_REPO" != "$BASE_REPO" ]]; then
+                echo 'Dependabot exception requires a genuine same-repository bot PR.'
+                exit 1
+              fi
+              ;;
+            *)
+              echo 'Source/target combination violates Gitflow.'
+              exit 1
+              ;;
+          esac
+          if [[ "$TARGET" == main && "$HEAD_REPO" != "$BASE_REPO" ]]; then
+            echo 'Release and hotfix PRs to main must originate in this repository.'
+            exit 1
+          fi
+          echo 'Gitflow branch policy passed.'
