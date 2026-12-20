@@ -11,6 +11,11 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+if __package__:
+    from .events import emit
+else:
+    from events import emit
+
 PREFIX = ".developer-terminal-backup-"
 
 
@@ -149,6 +154,7 @@ def create_backup(home, changes, originals):
 
 
 def restore(home, backup, allowed, *, automatic=False):
+    emit("restore", "started")
     backup = safe_path(home, backup)
     if backup.parent != home or not backup.name.startswith(PREFIX) or not backup.is_dir():
         raise ValueError("Select a Developer Terminal backup directory directly in HOME.")
@@ -191,6 +197,7 @@ def restore(home, backup, allowed, *, automatic=False):
             atomic_write(path, data, mode)
     manifest["state"] = "restored"
     write_manifest(backup, manifest)
+    emit("restore", "completed", count=len(plan))
     print(f"{'Automatic rollback' if automatic else 'Restore'} complete: {backup}")
 
 
@@ -202,9 +209,11 @@ def apply_transaction(home, changes, originals, validate):
             raise ValueError(f"Changed since planning: {path}")
     changes = {path: data for path, data in changes.items() if originals[path][0] != data}
     if not changes:
+        emit("transaction", "noop", count=0)
         print("Configuration already up to date; no backup created.")
         return None
     backup, manifest = create_backup(home, changes, originals)
+    emit("transaction", "backup_verified", count=len(changes))
     print(f"Verified backup: {backup}", flush=True)
     try:
         for entry, (path, data) in zip(manifest["entries"], changes.items(), strict=True):
@@ -217,7 +226,9 @@ def apply_transaction(home, changes, originals, validate):
         validate()
         manifest["state"] = "committed"
         write_manifest(backup, manifest)
+        emit("transaction", "committed", count=len(changes))
     except BaseException:
+        emit("transaction", "rollback_started", "WARNING")
         try:
             restore(home, backup, set(changes), automatic=True)
             try:
@@ -225,6 +236,7 @@ def apply_transaction(home, changes, originals, validate):
             except Exception:
                 print("Rollback restored files; rebuild the bat cache manually.", flush=True)
         except Exception as error:
+            emit("transaction", "rollback_failed", "ERROR")
             print(f"Rollback incomplete: {error}. Retain backup: {backup}", flush=True)
         raise
     return backup

@@ -19,3 +19,5 @@ Secure download regression tests run on both platforms using in-memory responses
 Idempotency tests cover repeated shell profile generation, Git configuration convergence, verified local theme reuse, unchanged file timestamps, delta-only backups, no-op transactions and restoration of changed files on both platforms. Full package-mode repeat tests remain part of clean-machine integration testing.
 
 Dry-run regression tests exercise the real configuration planner for both platform layouts using isolated temporary homes and mocked theme retrieval. They compare preview actions to planned bytes, check that managed files and timestamps are preserved, verify that backup/lock/cache operations are not invoked, and check that private file content is not printed. Actual wrapper execution on clean Windows and Ubuntu remains part of integration testing.
+
+Structured logging tests validate JSON schema fields, quiet default behavior, rejection of arbitrary event metadata and best-effort handling of a closed output stream on both platforms. Native wrapper behavior and full end-to-end log correlation remain integration-test targets.

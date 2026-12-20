@@ -26,6 +26,8 @@ Preview configuration changes using `bash scripts/install.sh --dry-run` or `pwsh
 
 Omit `-Packages` / `--packages` to configure existing installations. No PHP, Node.js, Docker or Ruff installation is performed. Apply Windows Terminal appearance manually using the two JSON snippets in `windows/` (preserves profiles, default distro, key bindings). Restart Terminal completely.
 
+Set `DT_LOG_FORMAT=json` for optional structured diagnostic events on stderr. See [installation documentation](docs/INSTALLATION.md) for examples and privacy limitations.
+
 ## Documentation
 
 - [Installation](docs/INSTALLATION.md)

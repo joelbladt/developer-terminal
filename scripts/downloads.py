@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from events import emit
 from transaction import atomic_write, safe_path
 
 MANIFEST = Path(__file__).resolve().parents[1] / "shared/downloads.json"
@@ -51,6 +52,17 @@ def load_manifest():
 
 
 def download(entry, opener=None):
+    emit("download", "started")
+    try:
+        data = _download(entry, opener)
+    except Exception:
+        emit("download", "failed", "ERROR")
+        raise
+    emit("download", "verified", count=len(data))
+    return data
+
+
+def _download(entry, opener=None):
     require_https(entry["url"])
     if not re.fullmatch(r"[a-f0-9]{64}", entry["sha256"]):
         raise ValueError("Invalid pinned SHA-256.")
@@ -93,6 +105,7 @@ def verified_or_fetch(name, existing):
         and len(existing) == entry["size"]
         and hashlib.sha256(existing).hexdigest() == entry["sha256"]
     ):
+        emit("download", "reused", count=len(existing))
         return existing
     return download(entry)
 
