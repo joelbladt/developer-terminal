@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-param([switch]$Packages, [switch]$Check, [string]$Restore, [switch]$DryRun)
+param([switch]$Packages, [switch]$Check, [string]$Restore, [switch]$DryRun, [string]$Uninstall, [string]$UninstallPreview)
 $ErrorActionPreference = 'Stop'
 function Write-InstallerEvent {
     param([string]$Event, [string]$Level = 'INFO', [int]$Code = 0)
@@ -24,8 +24,14 @@ trap { Write-InstallerEvent failed ERROR 1; break }
 Write-InstallerEvent started
 $root = Split-Path $PSScriptRoot
 . "$PSScriptRoot/preflight.ps1"
-$selectedModes = @($Packages.IsPresent, $Check.IsPresent, [bool]$Restore, $DryRun.IsPresent)
+$selectedModes = @($Packages.IsPresent, $Check.IsPresent, [bool]$Restore, $DryRun.IsPresent, [bool]$Uninstall, [bool]$UninstallPreview)
 if (@($selectedModes | Where-Object { $_ }).Count -gt 1) { Write-Error 'Choose only one installer mode.' -ErrorAction Continue; Complete-Installer 2 }
+if ($Uninstall -or $UninstallPreview) {
+    $mode = if ($Uninstall) { "--uninstall" } else { "--uninstall-preview" }
+    $chain = if ($Uninstall) { $Uninstall } else { $UninstallPreview }
+    & python -B "$PSScriptRoot/configure.py" --home "$HOME" --platform windows --profile "$PROFILE" $mode $chain
+    Complete-Installer $LASTEXITCODE
+}
 if ($Restore) {
     & python -B "$PSScriptRoot/configure.py" --home "$HOME" --platform windows --profile "$PROFILE" --restore "$Restore"
     Complete-Installer $LASTEXITCODE

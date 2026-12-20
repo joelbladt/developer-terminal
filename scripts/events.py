@@ -16,6 +16,7 @@ EVENTS = {
     "download": {"started", "verified", "reused", "failed"},
     "transaction": {"backup_verified", "noop", "committed", "rollback_started", "rollback_failed"},
     "restore": {"started", "completed"},
+    "uninstall": {"started", "previewed", "completed"},
 }
 LEVELS = {"INFO", "WARNING", "ERROR"}
 

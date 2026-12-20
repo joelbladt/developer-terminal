@@ -28,6 +28,8 @@ Omit `-Packages` / `--packages` to configure existing installations. No PHP, Nod
 
 Set `DT_LOG_FORMAT=json` for optional structured diagnostic events on stderr. See [installation documentation](docs/INSTALLATION.md) for examples and privacy limitations.
 
+To reverse managed configuration changes, use the [uninstall preview and uninstall commands](docs/CONFIGURATION.md#uninstall) with an explicit backup chain. Installed packages are retained.
+
 ## Documentation
 
 - [Installation](docs/INSTALLATION.md)

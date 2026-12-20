@@ -120,7 +120,7 @@ def write_manifest(backup, manifest):
     atomic_write(backup / "manifest.json", (json.dumps(manifest, indent=2) + "\n").encode())
 
 
-def create_backup(home, changes, originals):
+def create_backup(home, changes, originals, *, operation="install"):
     backup = Path(tempfile.mkdtemp(prefix=PREFIX, dir=home))
     try:
         restrict_directory(backup)
@@ -144,7 +144,7 @@ def create_backup(home, changes, originals):
                     "mode": mode,
                 }
             )
-        manifest = {"schema": 1, "state": "prepared", "entries": entries}
+        manifest = {"schema": 1, "state": "prepared", "operation": operation, "entries": entries}
         write_manifest(backup, manifest)
         return backup, manifest
     except BaseException:
@@ -201,7 +201,9 @@ def restore(home, backup, allowed, *, automatic=False):
     print(f"{'Automatic rollback' if automatic else 'Restore'} complete: {backup}")
 
 
-def apply_transaction(home, changes, originals, validate):
+def apply_transaction(
+    home, changes, originals, validate, *, operation="install", desired_modes=None
+):
     # Reject stale plans, including paths that would otherwise be skipped.
     for path in changes:
         safe_path(home, path)
@@ -212,7 +214,7 @@ def apply_transaction(home, changes, originals, validate):
         emit("transaction", "noop", count=0)
         print("Configuration already up to date; no backup created.")
         return None
-    backup, manifest = create_backup(home, changes, originals)
+    backup, manifest = create_backup(home, changes, originals, operation=operation)
     emit("transaction", "backup_verified", count=len(changes))
     print(f"Verified backup: {backup}", flush=True)
     try:
@@ -222,7 +224,12 @@ def apply_transaction(home, changes, originals, validate):
                 raise ValueError(f"Concurrent modification: {path}")
             if entry["before"] != entry["after"]:
                 mode = entry["mode"] if entry["mode"] is not None else 0o600
-                atomic_write(path, data, mode)
+                if data is None:
+                    path.unlink()
+                else:
+                    if desired_modes is not None and desired_modes[path] is not None:
+                        mode = desired_modes[path]
+                    atomic_write(path, data, mode)
         validate()
         manifest["state"] = "committed"
         write_manifest(backup, manifest)

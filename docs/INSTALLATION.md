@@ -33,3 +33,7 @@ Run `bash scripts/install.sh --dry-run` on Ubuntu or `pwsh -NoProfile -File ./sc
 ## Structured diagnostics
 
 Set `DT_LOG_FORMAT=json` to emit versioned JSON Lines diagnostic events to stderr in addition to the normal console output. Bash: `DT_LOG_FORMAT=json bash scripts/install.sh --dry-run`. PowerShell: `$env:DT_LOG_FORMAT = 'json'; pwsh -NoProfile -File ./scripts/install.ps1 -DryRun`. Unset the variable after use. Events contain UTC timestamps, a per-invocation run ID, level, component, event name and optional numeric count or exit code. No log files are created automatically. Ordinary diagnostics and native tool output can also appear on stderr; consumers must select JSON objects with schema 1 and a run ID. Structured events do not include paths, raw exceptions, URLs, credentials or file contents. Ordinary console messages may contain private paths or external tool diagnostics; review any captured output before sharing. Logging is best effort, not an audit trail. The dry-run remains free of persistent logging side effects.
+
+## Uninstall
+
+Uninstall reverses an explicitly selected chain of committed installation backups, newest first. It does not remove packages. See [configuration and backup](CONFIGURATION.md#uninstall) for selection, preview, recovery and limitations. Use `--uninstall-preview` / `-UninstallPreview` before `--uninstall` / `-Uninstall`. These modes require Python and the original managed destination layout, including bat; they do not contact the theme server. Do not combine them with other modes.
