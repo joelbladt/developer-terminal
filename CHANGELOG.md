@@ -1,0 +1,16 @@
+# Changelog
+
+Notable changes are recorded here. The project follows [Semantic Versioning](https://semver.org/) and uses a changelog inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Initial repository foundation, MIT license, contribution guidelines, community and security policies, and Gitflow documentation.
+- Pull request and issue templates.
+- Initial cross-platform terminal bootstrap for Windows PowerShell 7 and Ubuntu Bash, with Tokyo Night, Starship, modern CLI tools and developer shortcuts.
+- Basic static validation workflow.
+
+### Notes
+
+- The current bootstrap version is 0.1.0, not a published release. Clean-machine installation and restoration testing remain outstanding.
