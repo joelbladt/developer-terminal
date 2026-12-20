@@ -50,8 +50,10 @@ dt_preflight() {
         dt_check_destination "$HOME/$file" || return 1
     done
     free=$(df -Pk -- "$HOME" | awk 'END {print $4}')
-    [[ $free =~ ^[0-9]+$ ]] && (( free >= 102400 )) ||
-        { dt_error 'At least 100 MiB free in HOME is required (packages may need more).'; return 1; }
+    if [[ ! $free =~ ^[0-9]+$ ]] || (( free < 102400 )); then
+        dt_error 'At least 100 MiB free in HOME is required (packages may need more).'
+        return 1
+    fi
     if [[ $mode == --packages ]]; then
         dt_require_commands sudo apt-get || return 1
     else

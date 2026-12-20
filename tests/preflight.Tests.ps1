@@ -19,7 +19,18 @@ try {
     Assert-Rejected { Assert-Destination (Join-Path $file 'child') }
     if (Test-Path (Join-Path $temporary 'nested')) { throw 'Unexpected write.' }
     if ((Get-Content -LiteralPath $file -Raw).Trim() -ne 'unchanged') { throw 'Unexpected file change.' }
-    & pwsh -NoProfile -File "$PSScriptRoot/../scripts/install.ps1" -Packages -Check
-    if ($LASTEXITCODE -ne 2) { throw 'Conflicting flags must return exit 2.' }
+    # Isolate the expected nonzero child exit from PowerShell's native error handling.
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = (Get-Command pwsh -CommandType Application | Select-Object -First 1).Source
+    $startInfo.UseShellExecute = $false
+    foreach ($argument in @('-NoProfile', '-File', "$PSScriptRoot/../scripts/install.ps1", '-Packages', '-Check')) {
+        $startInfo.ArgumentList.Add($argument)
+    }
+    $process = [System.Diagnostics.Process]::Start($startInfo)
+    try {
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 2) { throw "Conflicting flags must return exit 2; got $($process.ExitCode)." }
+    } finally { $process.Dispose() }
     Write-Host 'PASS: PowerShell preflight assertions.'
 } finally { Remove-Item -LiteralPath $temporary -Recurse -Force }
+exit 0
