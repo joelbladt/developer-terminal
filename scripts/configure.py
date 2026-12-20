@@ -10,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from downloads import fetch
+from downloads import verified_or_fetch
 from transaction import apply_transaction, file_state, installation_lock, restore, safe_path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,9 +88,12 @@ def profile_content(data, platform):
         )
         if start in source or end in source:
             raise ValueError(f"Unmatched profile block: {label}")
+    prefix = source.rstrip()
+    if prefix:
+        prefix += "\n\n"
     return (
-        source.rstrip()
-        + "\n\n# >>> Developer Terminal >>>\n"
+        prefix
+        + "# >>> Developer Terminal >>>\n"
         + block
         + "\n# <<< Developer Terminal <<<\n"
     ).encode()
@@ -121,7 +124,9 @@ def btop_content(data):
         if re.search(pattern, source):
             source = re.sub(pattern, lambda _: f"{key} = {value}", source)
         else:
-            source += f"\n{key} = {value}\n"
+            if source and not source.endswith("\n"):
+                source += "\n"
+            source += f"{key} = {value}\n"
     return source.encode()
 
 
@@ -129,7 +134,7 @@ def plan(paths, platform, originals):
     folder = "windows" if platform == "windows" else "ubuntu"
     alias = "aliases.ps1" if platform == "windows" else "aliases.sh"
     shell = "profile.ps1" if platform == "windows" else "cli.sh"
-    theme = fetch("theme")
+    theme = verified_or_fetch("theme", originals[paths["theme"]][0])
     if not isinstance(plistlib.loads(theme), dict):
         raise ValueError("Invalid or oversized theme.")
     changes = {
@@ -177,7 +182,8 @@ def main():
                 originals = {path: file_state(path) for path in paths.values()}
                 changes = plan(paths, args.platform, originals)
                 backup = apply_transaction(home, changes, originals, lambda: rebuild(bat))
-                print(f"Installation committed. Backup: {backup}")
+                if backup is not None:
+                    print(f"Installation committed. Backup: {backup}")
     except Exception as error:
         print(f"[CONFIGURATION] {error}", file=sys.stderr)
         return 4

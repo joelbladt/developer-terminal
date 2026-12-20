@@ -15,3 +15,5 @@ Preflight regression tests run on both hosted platforms: argument conflicts, mis
 Configuration transaction tests run on Linux and Windows using isolated temporary homes: commit/restore, automatic rollback, corrupt backup rejection, later user edits, changes since planning, destination allowlist and locking. These tests are not full installer integration tests. Confirm actual profile, Git and bat behavior in disposable machines before release.
 
 Secure download regression tests run on both platforms using in-memory responses and archives. Linux CI additionally fetches and verifies all pinned upstream artifacts without executing them. Network failures block that check; inspect the logs before retrying or updating pins.
+
+Idempotency tests cover repeated shell profile generation, Git configuration convergence, verified local theme reuse, unchanged file timestamps, delta-only backups, no-op transactions and restoration of changed files on both platforms. Full package-mode repeat tests remain part of clean-machine integration testing.

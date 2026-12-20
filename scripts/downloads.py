@@ -86,6 +86,17 @@ def fetch(name):
     return download(load_manifest()[name])
 
 
+def verified_or_fetch(name, existing):
+    entry = load_manifest()[name]
+    if (
+        existing is not None
+        and len(existing) == entry["size"]
+        and hashlib.sha256(existing).hexdigest() == entry["sha256"]
+    ):
+        return existing
+    return download(entry)
+
+
 def starship_binary(data):
     # Never extract archive paths to the filesystem.
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:

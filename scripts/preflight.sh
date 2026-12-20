@@ -73,6 +73,8 @@ dt_check_tools() {
         { dt_error 'Cannot determine absolute bat config directory.'; return 1; }
     dt_check_destination "$batdir/config" || return 1
     dt_check_destination "$batdir/themes/tokyonight_night.tmTheme" || return 1
-    python3 -B "$root/scripts/downloads.py" check-theme ||
-        { dt_error "Pinned theme download verification failed."; return 1; }
+    if [[ ${2:-} == --check ]]; then
+        python3 -B "$root/scripts/downloads.py" check-theme ||
+            { dt_error "Pinned theme download verification failed."; return 1; }
+    fi
 }

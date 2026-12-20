@@ -195,6 +195,15 @@ def restore(home, backup, allowed, *, automatic=False):
 
 
 def apply_transaction(home, changes, originals, validate):
+    # Reject stale plans, including paths that would otherwise be skipped.
+    for path in changes:
+        safe_path(home, path)
+        if file_state(path) != originals[path]:
+            raise ValueError(f"Changed since planning: {path}")
+    changes = {path: data for path, data in changes.items() if originals[path][0] != data}
+    if not changes:
+        print("Configuration already up to date; no backup created.")
+        return None
     backup, manifest = create_backup(home, changes, originals)
     print(f"Verified backup: {backup}", flush=True)
     try:

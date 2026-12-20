@@ -19,6 +19,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Pinned direct download manifest, SHA-256 and size verification, restricted HTTPS redirects, verified Linux Starship archive provisioning and security regression tests.
 
+- Idempotent configuration planning, changed-file-only backups, verified local theme reuse and repeat-install regression tests.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.

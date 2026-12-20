@@ -54,7 +54,7 @@ function Assert-Preflight {
 }
 
 function Assert-InstalledTools {
-    param([string]$Root)
+    param([string]$Root, [switch]$Check)
     Assert-Commands @('git','starship','bat','delta','fzf','zoxide')
     & git config --file (Join-Path $Root 'shared/delta.gitconfig') --list | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Invalid bundled Git configuration.' }
@@ -64,6 +64,8 @@ function Assert-InstalledTools {
     }
     Assert-Destination (Join-Path $batPath 'config')
     Assert-Destination (Join-Path $batPath 'themes/tokyonight_night.tmTheme')
-    & python -B (Join-Path $Root "scripts/downloads.py") check-theme
-    if ($LASTEXITCODE -ne 0) { throw "Pinned theme download verification failed." }
+    if ($Check) {
+        & python -B (Join-Path $Root "scripts/downloads.py") check-theme
+        if ($LASTEXITCODE -ne 0) { throw "Pinned theme download verification failed." }
+    }
 }
