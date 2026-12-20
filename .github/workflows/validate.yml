@@ -28,6 +28,8 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_gitflow.py
       - name: Bash preflight tests
         run: python3 -m unittest discover -s tests -p test_preflight.py
+      - name: Configuration transaction tests
+        run: python3 -m unittest discover -s tests -p test_transaction.py
       - name: ShellCheck
         run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -x
       - name: Python lint and format
@@ -64,6 +66,9 @@ jobs:
       - name: PowerShell preflight tests
         shell: pwsh
         run: ./tests/preflight.Tests.ps1
+      - name: Configuration transaction tests
+        shell: pwsh
+        run: python -m unittest discover -s tests -p test_transaction.py
       - name: PowerShell static analysis
         shell: pwsh
         run: |

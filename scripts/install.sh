@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-if (( $# > 1 )); then echo 'Usage: install.sh [--packages|--check]'; exit 2; fi
-case ${1:-} in --packages|--check|'') ;; *) echo 'Usage: install.sh [--packages|--check]'; exit 2;; esac
+if [[ ${1:-} == --restore && $# == 2 ]]; then
+    exec python3 -B "$root/scripts/configure.py" --home "$HOME" --platform linux --restore "$2"
+fi
+if (( $# > 1 )); then echo 'Usage: install.sh [--packages|--check|--restore BACKUP]'; exit 2; fi
+case ${1:-} in --packages|--check|'') ;; *) echo 'Usage: install.sh [--packages|--check|--restore BACKUP]'; exit 2;; esac
 # shellcheck source=scripts/preflight.sh
 source "$root/scripts/preflight.sh"
 export PATH="$HOME/.local/bin:$PATH"
@@ -29,27 +32,6 @@ if [[ ${1:-} == --packages ]]; then
     pipx install tldr
 fi
 if [[ ${1:-} == --packages ]]; then dt_check_tools "$root" || exit 3; fi
-backup=$(mktemp -d "$HOME/.developer-terminal-backup.XXXXXX")
-chmod 700 "$backup"
-export DT_ROOT="$root" DT_BACKUP="$backup"
-# Copy existing files before changes; backups are local and may contain private data.
-python3 "$root/scripts/configure-linux.py"
-batdir=$(batcat --config-dir)
-mkdir -p "$batdir/themes"
-for f in config themes/tokyonight_night.tmTheme; do
-    if [[ -f $batdir/$f ]]; then mkdir -p "$backup/bat/$(dirname "$f")"; cp -p -- "$batdir/$f" "$backup/bat/$f"; fi
-done
-theme=$(mktemp)
-trap 'rm -f -- "$theme"' EXIT
-curl -fsSL https://raw.githubusercontent.com/folke/tokyonight.nvim/main/extras/sublime/tokyonight_night.tmTheme -o "$theme"
-python3 -c 'import plistlib,sys; plistlib.load(open(sys.argv[1], "rb"))' "$theme"
-cp -- "$theme" "$batdir/themes/tokyonight_night.tmTheme"
-cp -- "$root/shared/bat.conf" "$batdir/config"
-batcat cache --build
-# Apply only the explicitly managed Git keys, not identity or credential settings.
-while IFS= read -r -d '' entry; do
-    key=${entry%%$'\n'*}; value=${entry#*$'\n'}
-    git config --global --replace-all "$key" "$value"
-done < <(git config --file "$root/shared/delta.gitconfig" --null --list)
+python3 -B "$root/scripts/configure.py" --home "$HOME" --platform linux
 if command -v tldr >/dev/null; then tldr --update || echo 'TLDR cache update failed; retry manually.'; fi
-printf 'Done. Backup: %s\nOpen a new Bash session.\n' "$backup"
+printf 'Done. Open a new Bash session.\n'

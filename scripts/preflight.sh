@@ -42,7 +42,7 @@ dt_preflight() {
     (( BASH_VERSINFO[0] >= 5 )) || { dt_error 'Bash 5 or later is required.'; return 1; }
     [[ -d $HOME && -w $HOME && -x $HOME ]] ||
         { dt_error 'HOME must be a writable directory.'; return 1; }
-    for file in shared/starship.toml shared/bat.conf shared/delta.gitconfig ubuntu/cli.sh ubuntu/aliases.sh ubuntu/btop-settings.json scripts/configure-linux.py; do
+    for file in shared/starship.toml shared/bat.conf shared/delta.gitconfig ubuntu/cli.sh ubuntu/aliases.sh ubuntu/btop-settings.json scripts/configure.py scripts/transaction.py; do
         [[ -f $root/$file && -r $root/$file ]] ||
             { dt_error "Missing repository file: $file"; return 1; }
     done
