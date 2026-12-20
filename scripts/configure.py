@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from downloads import verified_or_fetch
+from events import emit
 from transaction import apply_transaction, file_state, installation_lock, restore, safe_path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -144,6 +145,7 @@ def plan(paths, platform, originals):
     }
     if platform == "linux" and Path("/usr/share/btop/themes/tokyo-night.theme").is_file():
         changes[paths["btop"]] = btop_content(originals[paths["btop"]][0])
+    emit("configuration", "planned", count=len(changes))
     return changes
 
 
@@ -165,6 +167,7 @@ def preview(home, changes, originals):
     else:
         print("[DRY-RUN] No configuration changes required.")
     print("[DRY-RUN] No managed files, backups or packages changed.")
+    emit("configuration", "previewed", count=counts["CREATE"] + counts["UPDATE"])
     return counts
 
 
@@ -199,9 +202,11 @@ def main():
         parser.error("Platform does not match the current OS")
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         parser.error("Do not run as root")
+    emit("configuration", "started")
     try:
         if args.dry_run:
             preview_configuration(home, args.platform, args.profile)
+            emit("configuration", "completed", code=0)
             return 0
         with installation_lock(home):
             bat, paths = destinations(home, args.platform, args.profile)
@@ -210,6 +215,7 @@ def main():
                 try:
                     rebuild(bat)
                 except subprocess.CalledProcessError:
+                    emit("configuration", "cache_warning", "WARNING")
                     print("Restore complete; rebuild the bat cache manually.", file=sys.stderr)
             else:
                 originals = {path: file_state(path) for path in paths.values()}
@@ -218,8 +224,10 @@ def main():
                 if backup is not None:
                     print(f"Installation committed. Backup: {backup}")
     except Exception as error:
+        emit("configuration", "failed", "ERROR", code=4)
         print(f"[CONFIGURATION] {error}", file=sys.stderr)
         return 4
+    emit("configuration", "completed", code=0)
     return 0
 
 

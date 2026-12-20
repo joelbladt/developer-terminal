@@ -23,6 +23,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Read-only configuration dry-run mode with create/update/unchanged summaries and cross-platform regression tests.
 
+- Optional structured diagnostic events with per-run correlation, UTC timestamps, safe numeric metadata and cross-platform tests.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.
