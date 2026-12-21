@@ -42,3 +42,38 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python3 -m unittest discover -s tests -p test_uninstall.py
           python3 -m unittest discover -s tests -p test_transaction.py
+  wsl2:
+    name: Ubuntu 24.04 WSL2 clean-machine integration
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      DT_WSL_DISTRO: DT-Acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install fresh Ubuntu distribution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+            throw 'This destructive test requires a GitHub-hosted runner.'
+          }
+          wsl.exe --version
+          wsl.exe --set-default-version 2
+          wsl.exe --install --distribution Ubuntu-24.04 --name $env:DT_WSL_DISTRO --web-download --no-launch
+      - name: Archive exact candidate source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git rev-parse HEAD
+          git archive --format=tar --output=dt-source.tar HEAD
+      - name: Run real WSL2 installer lifecycle
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          wsl.exe --distribution $env:DT_WSL_DISTRO --user root --cd $env:GITHUB_WORKSPACE --exec bash tests/wsl-integration.sh --disposable dt-source.tar
+          wsl.exe --list --verbose

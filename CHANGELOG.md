@@ -29,6 +29,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Disposable-account integration lifecycle suite, Ubuntu hosted integration workflow and clean-machine release acceptance protocol.
 
+- Fresh Ubuntu 24.04 WSL2 lifecycle integration job on a disposable hosted Windows runner; actual WSL2 kernel and distribution guards.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.
