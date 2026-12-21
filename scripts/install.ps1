@@ -61,20 +61,27 @@ if ($Packages) {
     $packagesToInstall = [ordered]@{'git'='Git.Git'; 'starship'='Starship.Starship'; 'bat'='sharkdp.bat'; 'delta'='dandavison.delta'; 'fzf'='junegunn.fzf'; 'zoxide'='ajeetdsouza.zoxide'}
     foreach ($cmd in $packagesToInstall.Keys) {
         if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) {
+            Write-InstallerEvent winget_install_started
             Invoke-NativeChecked winget @('install','--exact','--id',$packagesToInstall[$cmd],'--source','winget','--accept-package-agreements','--accept-source-agreements')
             Refresh-Path
         }
     }
-    if (-not (Get-Module -ListAvailable PSFzf)) { Install-Module PSFzf -Scope CurrentUser -Force }
+    if (-not (Get-Module -ListAvailable PSFzf)) {
+        Write-InstallerEvent psfzf_install_started
+        Install-Module PSFzf -Scope CurrentUser -Force
+    }
     & python -c 'import pipx' 2>$null
     if ($LASTEXITCODE -ne 0) {
+        Write-InstallerEvent pipx_install_started
         Invoke-NativeChecked python @('-m','pip','install','--user','pipx')
     }
     if (-not (Get-Command tldr -ErrorAction SilentlyContinue)) {
         & python -m pipx runpip tldr show tldr 2>$null | Out-Null
         if ($LASTEXITCODE -ne 0) {
+            Write-InstallerEvent tldr_install_started
             Invoke-NativeChecked python @('-m','pipx','install','tldr')
         }
+        Write-InstallerEvent pipx_ensurepath_started
         Invoke-NativeChecked python @('-m','pipx','ensurepath')
         Refresh-Path
     }
