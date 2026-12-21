@@ -6,6 +6,8 @@ The integration suite is destructive. Run only on a disposable VM or a dedicated
 
 The Integration workflow uses Ubuntu 24.04 with a new non-root test account on an ephemeral hosted runner. It invokes the actual package-mode installer and then config-only, check, dry-run, uninstall preview, uninstall and restore. It checks hashes, user settings, file timestamps, repeat installation, conflicts, mode rejection, program availability and event correlation. Existing unit tests exercise injected transaction validation failures and rollback. This is not a blank operating-system image or WSL2 test.
 
+A separate required-to-pass integration job on the ephemeral `windows-2025` hosted runner installs a uniquely named Ubuntu 24.04 distribution using the official WSL distribution channel. It selects WSL2, checks the actual Linux kernel and distribution version, creates a fresh non-root account, extracts the exact candidate Git archive into its Linux home, and invokes the real package-mode lifecycle. The Windows host is discarded after the job; no existing distribution is unregistered. The test records the candidate commit, WSL version, kernel, OS and architecture in the workflow log. Failure to start WSL2 or run the lifecycle is a failed job, not a skip or a WSL1 fallback. Hosted nested virtualization availability is not guaranteed. A successful x64 run supplies the automated WSL2 evidence for 4.2, not Windows 11 native installation or ARM64 evidence.
+
 Windows hosted runners use Windows Server, not Windows 11; do not weaken the supported-platform preflight to make a test pass. Execute the same suite on a disposable Windows 11 VM instead. No self-hosted runner is automatically registered.
 
 ## Clean-machine protocol
@@ -34,7 +36,7 @@ If PATH changes during provisioning require a new process, repeat from a fresh s
 | ID | Scenario | Evidence required |
 | --- | --- | --- |
 | 4.1 | Test framework | Integration workflow and disposable-mode guard |
-| 4.2 | Ubuntu clean machine | Successful WSL2 VM run; hosted run is supplementary |
+| 4.2 | Ubuntu clean machine | Successful fresh WSL2 distribution lifecycle; Linux-only hosted run is supplementary |
 | 4.3 | Windows clean machine | Successful Windows 11 VM run |
 | 4.4 | Existing settings | Sentinel preservation and exact restore |
 | 4.5 | Repeat install | No backup or managed timestamp changes; package-mode repeat |
