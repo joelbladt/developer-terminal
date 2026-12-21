@@ -210,6 +210,9 @@ class Lifecycle(unittest.TestCase):
         # Invalid modes must fail without modifying files.
         installer(mode("--dry-run", "-DryRun"), mode("--check", "-Check"), expected=2)
         self.assertEqual(snapshot(paths), installed)
+        if not WINDOWS and os.environ.get("DT_TEST_PROVISION") == "1":
+            result = run(["bash", str(ROOT / "tests/smoke-linux.sh"), "--disposable"])
+            print(result.stdout)
 
 
 def main():
