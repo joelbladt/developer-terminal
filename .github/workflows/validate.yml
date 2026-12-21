@@ -24,6 +24,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/ci-venv"
           "$RUNNER_TEMP/ci-venv/bin/python" -m pip install -r tests/requirements-ci.txt
           echo "$RUNNER_TEMP/ci-venv/bin" >> "$GITHUB_PATH"
+      - name: Negative static validation and repair
+        run: python3 -m unittest discover -s tests -p test_validation_negative.py
       - name: Gitflow policy tests
         run: python3 -m unittest discover -s tests -p test_gitflow.py
       - name: Bash preflight tests
@@ -75,6 +77,9 @@ jobs:
             ) | Out-Null
             if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
           }
+      - name: Negative PowerShell syntax and repair
+        shell: pwsh
+        run: ./tests/negative-syntax.Tests.ps1
       - name: PowerShell preflight tests
         shell: pwsh
         run: ./tests/preflight.Tests.ps1
