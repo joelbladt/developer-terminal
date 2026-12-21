@@ -155,6 +155,8 @@ class Lifecycle(unittest.TestCase):
             cache_before = cache_snapshot()
             tools = ("git", "starship", BAT, "delta", "fzf", "zoxide", "tldr")
             versions = {tool: run([tool, "--version"]).stdout for tool in tools}
+            if not WINDOWS:
+                pipx_before = json.loads(run(["pipx", "list", "--json"]).stdout)
             repeated = installer(mode("--packages", "-Packages"))
             observed = events(repeated)
             self.assertIn(("installer", "provisioning_started"), observed)
@@ -168,8 +170,10 @@ class Lifecycle(unittest.TestCase):
                 "pipx_install_started",
                 "pipx_ensurepath_started",
             }
-            self.assertFalse({("installer", event) for event in mutations} & observed)
+            self.assertEqual({("installer", event) for event in mutations} & observed, set())
             self.assertEqual(package_inventory(), packages_before)
+            if not WINDOWS:
+                self.assertEqual(json.loads(run(["pipx", "list", "--json"]).stdout), pipx_before)
             self.assertEqual(cache_snapshot(), cache_before)
             self.assertEqual(backups(), first)
             self.assertEqual(snapshot(paths), installed)
