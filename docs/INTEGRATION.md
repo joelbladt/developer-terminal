@@ -29,7 +29,7 @@ $env:DT_TEST_PROVISION = '1'
 python tests/integration.py --disposable
 ```
 
-If PATH changes during provisioning require a new process, repeat from a fresh snapshot with the documented prerequisites and record the failure rather than bypassing preflight. Run the package mode twice separately on a fresh snapshot and inspect package manager behavior. Also verify actual interactive profile initialization, fzf bindings, aliases, prompt, bat theme rendering and manual Windows Terminal JSON merge. Test x86-64 and ARM64 where supported.
+If PATH changes during provisioning require a new process, repeat from a fresh snapshot with the documented prerequisites and record the failure rather than bypassing preflight. The lifecycle now runs package mode twice automatically whenever `DT_TEST_PROVISION=1`. The second invocation must emit both provisioning boundary events and no package mutation events, preserve managed bytes and timestamps, create no backup, preserve bat cache hashes and timestamps, and retain CLI versions. On Ubuntu it also compares the complete dpkg inventory (architecture, version and status). Windows native package inventory and lifecycle evidence remain part of 4.3. These checks cover installer-observable mutations, not every external package-manager side effect. Also verify actual interactive profile initialization, fzf bindings, aliases, prompt, bat theme rendering and manual Windows Terminal JSON merge. Test x86-64 and ARM64 where supported.
 
 ## Release acceptance matrix
 
@@ -39,7 +39,7 @@ If PATH changes during provisioning require a new process, repeat from a fresh s
 | 4.2 | Ubuntu clean machine | Successful fresh WSL2 distribution lifecycle; Linux-only hosted run is supplementary |
 | 4.3 | Windows clean machine | Successful Windows 11 VM run |
 | 4.4 | Existing settings | Sentinel preservation and exact restore |
-| 4.5 | Repeat install | No backup or managed timestamp changes; package-mode repeat |
+| 4.5 | Repeat install | Successful package-mode repeat, no mutation events, unchanged backups, managed bytes/timestamps, bat cache and CLI versions; unchanged Ubuntu dpkg inventory |
 | 4.6 | Failure and recovery | Injected validation error, conflict rejection, rollback |
 | 4.7 | Uninstall lifecycle | Preview, uninstall, repeat, recovery restore |
 | 4.8 | Security and release | All CI gates, pinned artifact checks, phase 2 acceptance and manual smoke tests |
