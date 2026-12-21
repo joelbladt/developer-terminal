@@ -95,8 +95,8 @@ def events(result):
 def package_inventory():
     if WINDOWS:
         return None  # Native Windows inventory acceptance belongs to phase 4.3.
-    result = run(\n        ["dpkg-query", "-W", "-f=${Package}:${Architecture}=${Version} ${db:Status-Status}\
-"]
+    result = run(
+        ["dpkg-query", "-W", "-f=${Package}:${Architecture}=${Version} ${db:Status-Status}\\n"]
     )
     return sorted(result.stdout.splitlines())
 
@@ -173,12 +173,8 @@ class Lifecycle(unittest.TestCase):
             self.assertEqual(cache_snapshot(), cache_before)
             self.assertEqual(backups(), first)
             self.assertEqual(snapshot(paths), installed)
-            self.assertEqual(
-                {path: path.stat().st_mtime_ns for path in timestamps}, timestamps
-            )
-            self.assertEqual(
-                {tool: run([tool, "--version"]).stdout for tool in tools}, versions
-            )
+            self.assertEqual({path: path.stat().st_mtime_ns for path in timestamps}, timestamps)
+            self.assertEqual({tool: run([tool, "--version"]).stdout for tool in tools}, versions)
             print("PASS: repeated package-mode installation without redundant mutations")
         # Force a real conflict after installation; preview and uninstall must reject it.
         profile.write_bytes(profile.read_bytes() + b"# later user edit\n")
