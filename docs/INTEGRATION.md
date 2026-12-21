@@ -46,6 +46,22 @@ If PATH changes during provisioning require a new process, repeat from a fresh s
 
 Do not mark unexecuted tests as passed. Capture evidence per candidate commit. Phase 2 negative CI acceptance cases (invalid JSON, Bash and PowerShell syntax, invalid branch, pending/stale checks, repair and genuine Dependabot PR) must be exercised separately against protected branches without merging invalid changes. The workflow safety check is not a full supply-chain audit. No release tag until all required evidence is recorded.
 
+## Phase 4.8 evidence and outstanding acceptance
+
+The Ubuntu and WSL2 lifecycle jobs also run the installed interactive Bash profile in the disposable account. Smoke checks cover shell initialization, Starship, fzf binding registration, zoxide, Git aliases, Delta configuration, bat theme rendering, TLDR executable and Python virtual environment creation/reactivation. Binding registration is not a real keyboard interaction test. Native Windows profile and Windows Terminal appearance checks remain part of 4.3.
+
+The validation workflow exercises isolated invalid JSON, Bash and Python fixtures through the actual static validation entry point and verifies successful repair. Windows validation checks PowerShell AST rejection and repair. These are regression tests, not proof that GitHub rejects a merge.
+
+Observed historical GitHub evidence (not evidence for the current candidate):
+
+- [PR #5 baseline](https://github.com/joelbladt/developer-terminal/pull/5): positive validation and Gitflow results; intentionally open, do not merge.
+- [PR #6 invalid branch](https://github.com/joelbladt/developer-terminal/pull/6): Gitflow failed, other validation passed; intentionally open, do not merge.
+- [PR #3 genuine Dependabot](https://github.com/joelbladt/developer-terminal/pull/3): the previous Gitflow workflow had a startup failure; a new genuine bot PR must demonstrate the corrected policy.
+
+As observed on 2026-12-21, the develop ruleset requires Linux validation, Windows validation, Workflow safety and Gitflow branch policy with strict freshness. The main ruleset requires PRs and merge commits but no status checks yet. Integration jobs are not required status checks in either ruleset. Before release, the maintainer must verify the live settings again, exercise invalid syntax PRs, pending/stale checks and repair against the protected target, observe a genuine Dependabot PR under the corrected policy, and roll out required checks to main once the workflows are available there. Record the candidate SHA and links to the actual checks and blocked merge states. Never merge intentionally invalid fixtures or bypass protection to obtain evidence.
+
+Phase 4.8 automation can be implemented before 4.3, but final release sign-off requires all outstanding evidence. No tag or release is created by these checks.
+
 ## Failure reporting
 
 Record failing step, exit code, relevant sanitized log lines, expected and actual behavior, fix commit and successful rerun. Do not publish private configuration files, backups or raw logs containing credentials.
