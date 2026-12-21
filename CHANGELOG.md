@@ -31,6 +31,8 @@ Notable changes are recorded here. The project follows [Semantic Versioning](htt
 
 - Fresh Ubuntu 24.04 WSL2 lifecycle integration job on a disposable hosted Windows runner; actual WSL2 kernel and distribution guards.
 
+- Real package-mode repeat acceptance with package mutation events, Ubuntu dpkg inventory, CLI versions, backup and configuration invariants, and bat cache integrity checks.
+
 ### Fixed
 
 - Use the regular pull_request event for Gitflow validation; add branch-policy regression tests.
