@@ -92,6 +92,26 @@ def events(result):
     return {(record["component"], record["event"]) for record in records}
 
 
+def package_inventory():
+    if WINDOWS:
+        return None  # Native Windows inventory acceptance belongs to phase 4.3.
+    result = run(
+        ["dpkg-query", "-W", "-f=${Package}:${Architecture}=${Version} ${db:Status-Status}\\n"]
+    )
+    return sorted(result.stdout.splitlines())
+
+
+def cache_snapshot():
+    cache = Path(run([BAT, "--cache-dir"]).stdout.strip())
+    require(cache.is_relative_to(HOME), "Unsafe bat cache destination")
+    files = sorted(path for path in cache.rglob("*") if path.is_file())
+    require(bool(files), "Expected populated bat cache after first installation")
+    return {
+        path: (hashlib.sha256(path.read_bytes()).hexdigest(), path.stat().st_mtime_ns)
+        for path in files
+    }
+
+
 class Lifecycle(unittest.TestCase):
     def test_lifecycle(self):
         require(not backups(), "Use a fresh disposable account without existing backups")
@@ -130,6 +150,36 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(backups(), first)
         self.assertEqual(snapshot(paths), installed)
         self.assertEqual({path: path.stat().st_mtime_ns for path in timestamps}, timestamps)
+        if os.environ.get("DT_TEST_PROVISION") == "1":
+            packages_before = package_inventory()
+            cache_before = cache_snapshot()
+            tools = ("git", "starship", BAT, "delta", "fzf", "zoxide", "tldr")
+            versions = {tool: run([tool, "--version"]).stdout for tool in tools}
+            if not WINDOWS:
+                pipx_before = json.loads(run(["pipx", "list", "--json"]).stdout)
+            repeated = installer(mode("--packages", "-Packages"))
+            observed = events(repeated)
+            self.assertIn(("installer", "provisioning_started"), observed)
+            self.assertIn(("installer", "provisioning_completed"), observed)
+            mutations = {
+                "apt_install_started",
+                "starship_install_started",
+                "tldr_install_started",
+                "winget_install_started",
+                "psfzf_install_started",
+                "pipx_install_started",
+                "pipx_ensurepath_started",
+            }
+            self.assertEqual({("installer", event) for event in mutations} & observed, set())
+            self.assertEqual(package_inventory(), packages_before)
+            if not WINDOWS:
+                self.assertEqual(json.loads(run(["pipx", "list", "--json"]).stdout), pipx_before)
+            self.assertEqual(cache_snapshot(), cache_before)
+            self.assertEqual(backups(), first)
+            self.assertEqual(snapshot(paths), installed)
+            self.assertEqual({path: path.stat().st_mtime_ns for path in timestamps}, timestamps)
+            self.assertEqual({tool: run([tool, "--version"]).stdout for tool in tools}, versions)
+            print("PASS: repeated package-mode installation without redundant mutations")
         # Force a real conflict after installation; preview and uninstall must reject it.
         profile.write_bytes(profile.read_bytes() + b"# later user edit\n")
         edited = snapshot(paths)

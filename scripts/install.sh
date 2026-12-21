@@ -54,14 +54,17 @@ if [[ ${1:-} == --packages ]]; then
         fi
     done
     if (( ${#missing[@]} )); then
+        dt_event apt_install_started INFO 0
         sudo -v || exit 3
         sudo apt-get update
         sudo apt-get install -y "${missing[@]}"
     fi
     if ! command -v starship >/dev/null; then
+        dt_event starship_install_started INFO 0
         python3 -B "$root/scripts/downloads.py" install-starship
     fi
     if ! pipx runpip tldr show tldr >/dev/null 2>&1 && ! command -v tldr >/dev/null; then
+        dt_event tldr_install_started INFO 0
         pipx install tldr
         pipx ensurepath
     fi
